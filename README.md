@@ -29,6 +29,7 @@ Then open http://localhost:4323. The download is about 350 MB, because the films
 | `lists.js` | The YouTube playlists |
 | `mix.js` | The songs on the turntable |
 | `visits.js` | Counts visits on the live address only. No cookies, no names |
+| `stamp.mjs` | Run it after editing a script or the stylesheet, so browsers load the new version |
 | `serve.mjs` | The local preview server |
 | `media/` | Silent clips and stills, with the full films in `media/full/` |
 | `photos/` | Photos, logos and the handwritten signature |

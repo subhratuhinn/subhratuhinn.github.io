@@ -442,9 +442,19 @@ html:has(dialog[open]) { overflow: hidden; }
   .stand .lens { --rim: 9px; border-radius: 18px; }
   .stand .lens > video { border-radius: 9px; }
   .sign { width: 110px; }
-  .now { grid-template-columns: minmax(0, 1fr); padding: 14px 6px 4px; }
-  .keys { grid-row: 3; justify-content: center; gap: 22px; margin: 0; }
 }
+
+@media (max-width: 480px) {
+  /* Same turntable on a phone, with slimmer buttons so the title has room */
+  .now { gap: 0 8px; }
+  .keys { gap: 0; margin-right: -8px; }
+  .keys button { width: 38px; }
+  .keys #play { width: 46px; height: 46px; }
+  #song b { font-size: 19px; } #song i { font-size: 15px; } #song small { font-size: 13px; }
+}
+@media (max-width: 350px) { .keys button { width: 32px; } #song small { gap: 5px; } }
+/* On a tablet the card keeps its phone and desktop proportions */
+@media (min-width: 521px) and (max-width: 860px) { .music { width: 480px; justify-self: center; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .ring { animation: spin 64s linear infinite; }
