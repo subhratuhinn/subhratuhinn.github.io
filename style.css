@@ -306,7 +306,8 @@ a.glass:hover { background-color: #ffffff1f; scale: 1.012; }
 .keys svg { width: 21px; fill: currentColor; }
 .keys #play { width: 50px; height: 50px; background: #fff; color: #10141c; }
 .keys #play svg { width: 24px; }
-.along { grid-column: 1 / -1; width: 100%; height: 34px; }
+.along { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 11px; align-items: center; color: #ffffffc7; font: 500 13px/1 var(--label); font-variant-numeric: tabular-nums; }
+.along input { width: 100%; height: 34px; }
 .mix { border-radius: 22px; padding: 10px; }
 .mix > img { width: 52px; border-radius: 12px; }
 .mix b { font-size: 17px; }

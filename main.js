@@ -242,7 +242,7 @@
   const deck = $("deck"), seek = $("seek"), vol = $("vol"), sound = new Audio();
   sound.preload = "none";
   sound.preservesPitch = false;
-  let cut = 0, live = null, heard = null, idle, on = false, touched = false, deaf = false, speed = 1, slow;
+  let cut = 0, along = 0, live = null, heard = null, idle, on = false, touched = false, deaf = false, speed = 1, slow;
   const fill = r => r.style.setProperty("--v", `${(r.value - r.min) / (r.max - r.min) * 100}%`);
   /* The arm: 4 degrees is its rest, 23 the first groove, 51 the last */
   const needle = p => $("arm").style.setProperty("--arm", `${p == null ? 4 : 23 + 28 * p}deg`);
@@ -256,6 +256,13 @@
   const first = TRACKS[0];
   /* Tuhin's song is on the deck and nobody has paused it */
   const airing = () => !!live?.on && !touched;
+  /* The time so far and the length: the whole song when it is Tuhin's, 30 seconds for a preview */
+  const clock = () => {
+    const all = live ? Math.floor(live.len / 1000) : Math.round(sound.src === TRACKS[cut].src && sound.duration || 30);
+    const [now, end] = [Math.min(all, along * (live ? live.len / 1000 : all)), all].map(t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`);
+    $("t-now").textContent = now; $("t-all").textContent = end;
+    seek.setAttribute("aria-valuetext", `${now} of ${end}`);
+  };
   const face = () => {
     const s = live || TRACKS[cut];
     $("song").href = `https://open.spotify.com/track/${s.id}`;
@@ -266,11 +273,12 @@
     const going = on || airing();
     deck.classList.toggle("playing", going && !(deaf && on));
     seek.disabled = !!live;
+    clock();
     $("play").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${going ? "M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" : "M8 4.500v15L19.500 12z"}"/></svg>`;
     $("play").setAttribute("aria-label", going ? "Pause" : "Play");
     $("start").setAttribute("aria-pressed", going);
   };
-  const mark = p => { needle(p); seek.value = p * 1000; fill(seek); };
+  const mark = p => { along = p; needle(p); seek.value = p * 1000; fill(seek); clock(); };
   const place = () => Math.min(1, (Date.now() - live.began) / live.len);
   const tune = () => { live = heard; face(); live.on ? mark(place()) : (mark(0), needle(null)); };
   /* Twenty seconds after a viewer stops the record, Tuhin's song comes back */
@@ -303,7 +311,7 @@
     lift(); touched = true;
     cut = (cut + d + TRACKS.length) % TRACKS.length;
     sound.pause();
-    needle(null); seek.value = 0; fill(seek);
+    mark(0); needle(null);
     on ? start() : settle();
   };
   $("play").addEventListener("click", press);
@@ -313,7 +321,8 @@
   $("back").addEventListener("click", () => { if (sound.currentTime > 3 && on) { sound.currentTime = 0; mark(0); } else go(-1); });
   sound.addEventListener("ended", () => go(1));
   sound.addEventListener("timeupdate", () => { if (sound.duration && !sound.paused) mark(sound.currentTime / sound.duration); });
-  seek.addEventListener("input", () => { fill(seek); if (sound.duration) { sound.currentTime = seek.value / 1000 * sound.duration; needle(seek.value / 1000); } });
+  seek.addEventListener("input", () => { if (sound.src === TRACKS[cut].src && sound.duration) { mark(seek.value / 1000); sound.currentTime = along * sound.duration; } else mark(0); });
+  sound.addEventListener("durationchange", clock);
   const loud = () => { sound.volume = vol.value / 100; sound.muted = vol.value === "0"; fill(vol); };
   vol.addEventListener("input", loud);
   [["rpm-33", 1], ["rpm-45", 1.35]].forEach(([id, rate]) => $(id).addEventListener("click", () => {
@@ -346,7 +355,7 @@
   };
   new IntersectionObserver(([e]) => { close = e.isIntersecting; listen(); }, { rootMargin: "600px 0px" }).observe(deck);
   document.addEventListener("visibilitychange", listen);
-  setInterval(() => { if (airing() && close) mark(place()); }, 1000);
+  setInterval(() => { if (airing() && close) mark(place()); }, 500);
 
   ends();
   show(0);
