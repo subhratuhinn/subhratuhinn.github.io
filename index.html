@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tuhin Subhra Biswas</title>
+<meta name="claude:search" content="A video portfolio for Tuhin Subhra Biswas. Seven full-screen films play in turn with small captions and filling tabs, then sections on black: three facts among drifting photographs, work experience, mini-documentaries on glass cards that turn over to Instagram, films for brands, Localhost episodes and Dhandha School reels. It ends with YouTube playlist previews, a glass turntable that plays song previews, and polaroids. Also called a showreel site or creator portfolio.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tuhin Subhra Biswas makes mini-documentaries on creators and films for brands, and is Head of Growth at Dhandha School.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://subhratuhinn.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://subhratuhinn.github.io/">
+<meta property="og:title" content="Tuhin Subhra Biswas">
+<meta property="og:description" content="Mini-documentaries on creators and films for brands.">
+<meta property="og:image" content="https://subhratuhinn.github.io/photos/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hey folks, I'm Tuhin and I love playing with visuals">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="photos/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Tuhin Subhra, back to the top"><span class="sign" id="sign"></span></a>
+  <nav aria-label="Main">
+    <a href="#what">Works</a>
+    <a href="#resources">Resources</a>
+    <a class="solid" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 1. Opening films -->
+  <section class="hero" id="hero" aria-label="Opening films">
+    <h1 class="sr">Tuhin Subhra Biswas</h1>
+    <div class="films" id="films" aria-hidden="true"></div>
+    <div class="slate">
+      <div class="slate-row">
+        <div><p class="title" id="h-title"></p><p class="sub" id="h-sub"></p></div>
+        <p class="kind" id="h-kind"></p>
+        <p class="kind" id="h-year"></p>
+        <div class="by"><p class="watch"><button type="button" id="h-watch" aria-label="Watch the film">Watch the film</button></p></div>
+      </div>
+      <div class="bar"><div class="tabs" id="tabs" role="group" aria-label="Choose a film"></div><button type="button" class="hold" id="hold" aria-label="Pause the opening films"></button></div>
+    </div>
+  </section>
+
+  <!-- 2. Who am I -->
+  <section class="who" id="who">
+    <div class="sky" aria-hidden="true"><div class="ring" id="ring"></div></div>
+    <div class="who-text">
+      <p class="pill">Who am I?</p>
+      <h2>I'm <em>Tuhin</em>, and here are 3 facts about me:</h2>
+      <ol>
+        <li>I managed editing cohorts of <em>30K students</em> when I was 17.<small>For Indian Video School and GetSetFlyScience</small></li>
+        <li>I started my own IP: <em><span class="one">mini-documentaries</span> on creators.</em><small>Recognised by Tanmay Bhat, Zakir Khan and Bhuvan Bam</small></li>
+        <li>I hosted <em>India AI Film Festival 2026</em> at Qutub Minar.<small>With the friends I met online</small></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="jobs" id="experience">
+    <h2>Work <em>experience.</em></h2>
+    <div>
+      <ul id="jobs"></ul>
+      <p>Besides that, I'm in my senior year at Scottish Church College.</p>
+    </div>
+  </section>
+
+  <!-- 3. What I do -->
+  <section class="pair" id="what">
+    <div class="text">
+      <p class="pill">What I do</p>
+      <h2>I make <em class="one">mini-documentaries</em> on creators.</h2>
+      <p>It opened doors in ways I couldn't even imagine. When I covered <a href="https://www.instagram.com/reel/DNiS1nryhfO/">Tanmay Bhat's journey</a>, he showed up himself.</p>
+      <p>Tanmay Bhat, Zakir Khan, Bhuvan Bam, Karan Aujla, his manager Deep Rehan, Samay Raina and Balraj Singh Ghai all reached out and gave me full&#8209;time opportunities.</p>
+      <div class="buttons">
+        <button type="button" data-film="bhuvan-bam">Watch the 1M+ film</button>
+        <a class="solid" href="#contact">Work with me</a>
+      </div>
+      <div class="strip">
+        <p class="note">Brands I've worked with</p>
+        <div class="belt" id="belt"></div>
+      </div>
+    </div>
+    <div class="stack" id="docs"></div>
+  </section>
+
+  <section class="shelf" id="brands">
+    <div class="stage">
+      <div class="stand"><button type="button" class="lens" id="stage" aria-label="Watch the film"></button><p class="note" id="stage-note"></p></div>
+    </div>
+    <div class="text">
+      <h2>Films for brands <em>and startups.</em></h2>
+      <div class="names" id="names" role="group" aria-label="Choose a film"></div>
+      <p class="also">Also <a href="https://www.instagram.com/reel/DBqywNcyN21/">a collab with Creative Cult</a> and <a href="https://www.youtube.com/watch?v=YPi_eWIf7wc">The equation that proves AI is a bubble</a>.</p>
+    </div>
+  </section>
+
+  <section class="card" id="localhost">
+    <button type="button" class="card-film" id="ep-film"></button>
+    <div>
+      <img class="mark" src="photos/logos/localhost.svg" alt="Localhost">
+      <h2>Content and Marketing for Localhost HQ</h2>
+      <p id="ep-text"></p>
+      <div class="chips" id="eps" role="group" aria-label="Choose an episode"></div>
+    </div>
+  </section>
+
+  <!-- 4. Current work -->
+  <section class="school" id="school">
+    <div class="school-head">
+      <div class="text">
+      <p class="pill">Current work</p>
+      <h2>Building <em>Dhandha School.</em></h2>
+      <p>I recently joined Dhandha School as Head of Growth. Since then we've been building and scaling its LinkedIn, Instagram and YouTube.</p>
+      <div class="arrows"><button type="button" id="prev" aria-label="Previous films">←</button><button type="button" id="next" aria-label="More films">→</button></div>
+      </div>
+      <figure id="lead"></figure>
+    </div>
+    <div class="rail" id="rail" tabindex="0" role="group" aria-label="Dhandha School films"></div>
+  </section>
+
+  <!-- Footer -->
+  <section class="res" id="resources">
+    <div class="text">
+      <p class="pill">Resources</p>
+      <h2>YouTube playlists <em>I made.</em></h2>
+      <ul class="lists" id="lists"></ul>
+    </div>
+    <div class="music" aria-label="What I'm listening to">
+      <div class="glass deck" id="deck">
+        <div class="plinth">
+          <div class="platter" id="platter"><div class="disc"><img id="song-art" alt=""></div></div>
+          <svg class="arm" viewBox="0 0 460 356" aria-hidden="true">
+            <defs>
+              <linearGradient id="tube" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+              <radialGradient id="base" cx=".35" cy=".3"><stop stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></radialGradient>
+            </defs>
+            <circle cx="398" cy="84" r="37" fill="#10151f" fill-opacity=".26"/><circle cx="398" cy="84" r="37" fill="url(#base)" stroke="#fff" stroke-opacity=".7"/>
+            <circle cx="398" cy="84" r="25" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".35"/>
+            <g id="arm">
+              <rect x="386" y="22" width="24" height="32" rx="6" fill="#fff" fill-opacity=".8"/>
+              <path d="M398 52V84C398 150 412 176 398 214C392 232 384 238 380 250" fill="none" stroke="url(#tube)" stroke-width="7" stroke-linecap="round"/>
+              <g transform="rotate(17 377 262)"><rect x="367" y="246" width="20" height="38" rx="4" fill="#fff" fill-opacity=".9"/><rect x="371" y="276" width="12" height="12" rx="2" fill="#14181f"/><path d="M387 254h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+            </g>
+            <circle cx="398" cy="84" r="11" fill="#fff" fill-opacity=".92"/>
+            <text x="435" y="176" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing=".8" fill="#fff">VOL</text>
+          </svg>
+          <button type="button" class="start" id="start" aria-label="Start or stop the record"></button>
+          <div class="speed" role="group" aria-label="Record speed"><button type="button" id="rpm-33" aria-pressed="true">33</button><button type="button" id="rpm-45" aria-pressed="false">45</button></div>
+          <input type="range" class="vol" id="vol" min="0" max="100" value="80" aria-label="Volume">
+        </div>
+        <div class="now">
+          <a id="song" href="https://open.spotify.com/"><small><span class="bars" aria-hidden="true"><s></s><s></s><s></s><s></s></span><span id="song-label"></span></small><b id="song-title"></b><i id="song-artist"></i></a>
+          <div class="keys">
+            <button type="button" id="back" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14L8.5 12zM5.5 5H8v14H5.5z"/></svg></button>
+            <button type="button" id="play" aria-label="Play"></button>
+            <button type="button" id="skip" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10.500-7zM16 5h2.500v14H16z"/></svg></button>
+          </div>
+          <input type="range" class="along" id="seek" min="0" max="1000" value="0" aria-label="Position in the song">
+        </div>
+      </div>
+      <a class="glass mix" id="mix"><img src="photos/playlist.jpg" alt=""><span><b></b><i>My Spotify playlist</i></span></a>
+    </div>
+  </section>
+
+  <footer class="end" id="contact">
+    <h2>Thanks for reading <em>till the end!</em></h2>
+    <p>I hope to add value by sharing resources and offering a glimpse into my creative side. DM me on Instagram <a href="https://www.instagram.com/subhratuhinn/">@subhratuhinn</a></p>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/subhratuhin/">LinkedIn</a></li>
+      <li><a href="https://x.com/subhratuhinn">X</a></li>
+      <li><a href="https://discord.com/users/909452592483016734">Discord</a></li>
+    </ul>
+    <p class="seek">SEEK DISCOMFORT ⚡</p>
+    <div class="polaroids" id="polaroids"></div>
+  </footer>
+
+</main>
+
+<dialog id="player" aria-labelledby="p-name">
+  <div class="player">
+    <video id="p-video" controls playsinline></video>
+    <div>
+      <p class="note" id="p-tag"></p>
+      <h2 id="p-name"></h2>
+      <p id="p-text"></p>
+      <p class="links" id="p-links"></p>
+    </div>
+  </div>
+  <button type="button" class="close" id="p-close">Close</button>
+</dialog>
+
+<dialog id="list" aria-label="Playlist preview">
+  <a class="sheet" id="sheet"></a>
+  <button type="button" class="close" id="l-close">Close</button>
+</dialog>
+
+<script src="works.js"></script>
+<script src="lists.js"></script>
+<script src="mix.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+{
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const phone = matchMedia("(max-width: 720px)");
+  const clip = k => `media/${FILMS[k].clip || k}`;
+  const film = k => `<video data-src="${clip(k)}.mp4" poster="${clip(k)}.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+  const glow = src => `<img class="glow" src="${src}" alt="" aria-hidden="true">`;
+  const link = ([name, href]) => `<a href="${href}">${name}</a>`;
+
+  /* 1. Opening films: each plays once, its tab fills as it goes, then the next */
+  let at = 0, held = calm, near = true, busy = false;
+  $("films").innerHTML = HERO.map(h => `<video${h.lift ? ' class="lift"' : ""} data-src="media/${h.clip}.mp4" poster="media/${h.clip}.jpg" muted playsinline preload="none"></video>`).join("");
+  $("tabs").innerHTML = HERO.map((h, i) => `<button type="button" id="tab-${i}" aria-label="${h.tab}">${h.tab}</button>`).join("");
+  const films = [...$("films").children], tabs = [...$("tabs").children];
+  const load = v => { if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; } };
+  const look = h => {
+    if (!phone.matches || !h.at) return "";
+    const [a, b] = h.at, k = Math.min(1, Math.max(0, (films[at].currentTime - a[0]) / (b[0] - a[0]))), e = k * k * (3 - 2 * k);
+    return `${a[1] + (b[1] - a[1]) * e}% 50%`;
+  };
+  const roll = () => {
+    const v = films[at], run = near && !held && !busy && !document.hidden;
+    if (run) { load(v); v.muted = true; v.play().catch(() => {}); } else v.pause();
+    $("hold").classList.toggle("held", held);
+    $("hold").setAttribute("aria-label", held ? "Play the opening films" : "Pause the opening films");
+  };
+  /* Black text while a white film, or a white stretch of one, is on */
+  const white = () => { const l = HERO[at].light, t = films[at].currentTime; return Array.isArray(l) ? l.some(([a, b]) => t >= a && t < b) : !!l; };
+  const header = () => {
+    const past = scrollY > $("hero").offsetHeight - 60, l = white();
+    document.body.classList.toggle("past", past);
+    document.body.classList.toggle("light", l && !past);
+    $("hero").classList.toggle("light", l);
+    if (past) sketch();
+  };
+  /* Letter by letter: read the frame under each caption letter, pick black or white */
+  const letters = el => { el.innerHTML = [...el.childNodes].map(n => n.nodeType === 3 ? [...n.data].map(c => `<i>${c}</i>`).join("") : `<em>${[...n.textContent].map(c => `<i>${c}</i>`).join("")}</em>`).join(""); };
+  const pad = document.createElement("canvas"), pen = pad.getContext("2d", { willReadFrequently: true });
+  pad.width = 192; pad.height = 108;
+  let spots = [], last = 0;
+  /* Where a box on the page falls on the film's 192 by 108 frame */
+  const onto = () => {
+    const box = $("hero").getBoundingClientRect(), k = Math.max(box.width / 192, box.height / 108);
+    const px = parseFloat(films[at].style.objectPosition || 50) / 100;
+    const dx = (box.width / k - 192) * px, dy = (box.height / k - 108) / 2 - (HERO[at].lift && !phone.matches ? .17 * box.height / k : 0);
+    return (l, t, w, h) => [Math.round((l - box.left) / k - dx), Math.round((t - box.top) / k - dy), Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))];
+  };
+  const locate = () => {
+    const on = !!HERO[at].ink && !phone.matches, to = onto();
+    $("hero").classList.toggle("ink", on);
+    spots = on ? [...document.querySelectorAll(".slate i")].map(el => { const r = el.getBoundingClientRect(); return [el, ...to(r.left, r.top, r.width, r.height)]; }) : [];
+  };
+  /* The signature turns black over a pale frame and white over a dark one.
+     Over a film made of type it does so in eleven slices, about one a letter. */
+  const sign = $("sign"), slices = Array(11).fill("#fff");
+  const sketch = bright => {
+    if (document.body.classList.contains("past")) slices.fill("#fff");
+    else if (!bright || phone.matches && HERO[at].whole) slices.fill(white() ? "#000" : "#fff");
+    else {
+      const r = sign.getBoundingClientRect(), to = onto(), n = HERO[at].ink ? 11 : 1, pale = HERO[at].ink ? 150 : 172;
+      for (let i = 0; i < n; i++) { const l = bright(...to(r.left + r.width * i / n, r.top, r.width / n, r.height)); if (slices[i] === "#fff" ? l > pale : l < pale - 25) slices[i] = slices[i] === "#fff" ? "#000" : "#fff"; }
+      if (n === 1) slices.fill(slices[0]);
+    }
+    const flat = slices.every(c => c === slices[0]);
+    sign.style.background = flat ? slices[0] : `linear-gradient(90deg, ${slices.map((c, i) => `${c} ${i / .11}% ${(i + 1) / .11}%`).join(", ")})`;
+  };
+  const ink = now => {
+    if (now - last < 80 || films[at].readyState < 2) return;
+    last = now;
+    try {
+      pen.drawImage(films[at], 0, 0, 192, 108);
+      const px = pen.getImageData(0, 0, 192, 108).data;
+      const bright = (x, y, w, h) => {
+        let sum = 0, n = 0;
+        for (let b = Math.max(0, y); b < Math.min(108, y + h); b++) for (let a = Math.max(0, x); a < Math.min(192, x + w); a++) { const p = (b * 192 + a) * 4; sum += px[p] * .3 + px[p + 1] * .59 + px[p + 2] * .11; n++; }
+        return sum / (n || 1);
+      };
+      sketch(bright);
+      for (const [el, ...at] of spots) {
+        const l = bright(...at), was = el.className === "w";
+        if (was ? l > 150 : l < 125) el.className = was ? "" : "w";
+      }
+    } catch { spots = []; $("hero").classList.remove("ink"); sketch(); }
+  };
+  [...tabs, $("h-watch")].forEach(letters);
+  addEventListener("scroll", header, { passive: true });
+  addEventListener("resize", () => locate());
+  const show = i => {
+    at = i;
+    const h = HERO[i], v = films[i];
+    films.forEach((f, n) => { f.classList.toggle("on", n === i); if (n !== i) f.pause(); });
+    tabs.forEach((t, n) => { t.setAttribute("aria-pressed", n === i); t.style.setProperty("--p", calm && n === i ? 1 : 0); });
+    if (v.src) v.currentTime = 0;
+    $("h-title").textContent = h.title || "";
+    $("h-sub").textContent = h.sub || "";
+    $("h-kind").textContent = h.kind || "";
+    $("h-year").textContent = h.year || "";
+    $("h-watch").hidden = !h.film;
+    $("hero").classList.toggle("whole", !!h.whole);
+    header();
+    const side = $("tabs");
+    if (side.scrollWidth > side.clientWidth) side.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: calm ? "auto" : "smooth" });
+    v.style.objectPosition = look(h);
+    if (h.ink) [$("h-title"), $("h-sub"), $("h-kind"), $("h-year")].forEach(letters);
+    locate();
+    roll();
+  };
+  const tick = now => {
+    const v = films[at];
+    if (near && v.duration) {
+      if (!calm) tabs[at].style.setProperty("--p", v.currentTime / v.duration);
+      if (v.currentTime > 1) load(films[(at + 1) % films.length]);
+      v.style.objectPosition = look(HERO[at]);
+      if (Array.isArray(HERO[at].light) && white() !== $("hero").classList.contains("light")) header();
+    }
+    if (near) ink(now);
+    requestAnimationFrame(tick);
+  };
+  films.forEach((v, i) => v.addEventListener("ended", () => { if (i === at) show((i + 1) % films.length); }));
+  tabs.forEach((t, i) => t.addEventListener("click", () => { held = calm; show(i); }));
+  $("hold").addEventListener("click", () => { held = !held; roll(); });
+  $("h-watch").addEventListener("click", () => open(HERO[at].film));
+  document.addEventListener("visibilitychange", roll);
+
+  /* 2. Who am I */
+  $("ring").innerHTML = RING.map(([f, a, d, t, s, o], i) => `<span style="--a:${a}deg;--d:${d};--s:${s};--x:${[20, -16, 12, -22][i % 4]}px;--y:${[-14, 22, 17, -20, 12][i % 5]}px;--w:${7 + i * 5 % 6}s;opacity:${o}"><b><img src="photos/ring/${f}.jpg" alt="" style="--t:${t}deg"></b></span>`).join("");
+  $("jobs").innerHTML = JOBS.map(([role, name, href, mark, when]) => `<li><img src="photos/work/${mark}" alt=""><div><b>${role}</b><a href="${href}">${name}</a></div>${when ? `<small>${when}</small>` : ""}</li>`).join("");
+
+  /* 3. What I do */
+  const camera = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><path d="M17.2 6.8h.01"/></svg>`;
+  $("docs").innerHTML = DOCS.map((k, i) => {
+    const f = FILMS[k];
+    return `<div class="flip${calm ? "" : " turned"}" style="--n:${i}"><div class="flipper"><div class="lens" aria-hidden="true">${glow(`${clip(k)}.jpg`)}${f.still ? `<img class="on" src="${clip(k)}.jpg" alt="">` : film(k).replace("<video", '<video class="on"')}<span>${f.name}</span></div><a class="lens rear" href="${f.insta || PROFILE}">${glow(`${clip(k)}.jpg`)}${camera}<small>${f.name}</small><b>Check on Instagram</b></a></div></div>`;
+  }).join("");
+  /* A mouse or the Tab key turns a card in CSS. A finger taps it over, then taps the link. */
+  const cards = [...$("docs").children], mouse = matchMedia("(hover: hover)");
+  document.addEventListener("click", e => {
+    if (mouse.matches && e.pointerType !== "touch") return;
+    const card = e.target.closest?.(".flip");
+    if (card && !card.classList.contains("on")) e.preventDefault();
+    else if (card) return;
+    cards.forEach(c => c.classList.toggle("on", c === card));
+  });
+  const arrive = new IntersectionObserver(es => es.forEach(({ target: c, isIntersecting: on }) => { if (on) { arrive.unobserve(c); setTimeout(() => c.classList.remove("turned"), 250 + c.style.getPropertyValue("--n") % 3 * 160); } }), { threshold: .35 });
+  cards.forEach(c => arrive.observe(c));
+  const run = LOGOS.map(([f, name, h]) => `<li><img src="photos/logos/${f}" alt="${name}" style="height:${h}px"></li>`).join("");
+  $("belt").innerHTML = `<ul>${run}</ul>` + (calm ? "" : `<ul aria-hidden="true">${run.replace(/alt="[^"]*"/g, 'alt=""')}</ul>`);
+
+  /* Films play only while they are on screen */
+  const seen = new Set();
+  const cue = v => {
+    if (!seen.has(v) || calm || busy) return v.pause();
+    if (!v.src) v.src = v.dataset.src;
+    v.muted = true;
+    v.play().catch(() => {});
+  };
+  const watch = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { on ? seen.add(v) : seen.delete(v); cue(v); }), { rootMargin: "100px" });
+
+  /* One frame, many films: pointing at a name, or pressing it, changes the film */
+  const picker = (stage, buttons, keys, done) => {
+    const made = {}, set = i => {
+      const k = keys[i], f = FILMS[k];
+      buttons.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+      if (!made[k]) { stage.insertAdjacentHTML("beforeend", (stage.matches(".lens") ? glow(`${clip(k)}.jpg`) : "") + film(k)); made[k] = [...stage.children].slice(stage.matches(".lens") ? -2 : -1); watch.observe(made[k].at(-1)); }
+      Object.entries(made).forEach(([n, els]) => els.forEach(el => el.classList.toggle("on", n === k)));
+      stage.classList.toggle("wide", !!f.wide);
+      stage.classList.toggle("post", !!f.post);
+      stage.dataset.film = k;
+      stage.setAttribute("aria-label", `Watch ${f.name}`);
+      done(f);
+    };
+    let wait;
+    buttons.forEach((b, i) => {
+      b.addEventListener("click", () => set(i));
+      b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") wait = setTimeout(set, 110, i); });
+      b.addEventListener("pointerleave", () => clearTimeout(wait));
+    });
+    set(0);
+  };
+  $("names").innerHTML = SHELF.map(([group, keys]) => `<div class="g-${group.toLowerCase()}"><small>${group}</small>${keys.map(k => `<button type="button" id="name-${k}">${FILMS[k].name}</button>`).join("")}</div>`).join("");
+  picker($("stage"), [...$("names").querySelectorAll("button")], SHELF.flatMap(s => s[1]), f => { $("stage-note").textContent = f.text; });
+  $("eps").innerHTML = EPISODES.map(k => `<button type="button" id="ep-${k}">${FILMS[k].place}</button>`).join("");
+  picker($("ep-film"), [...$("eps").children], EPISODES, f => { $("ep-text").textContent = `${f.name}. ${f.text}`; });
+
+  /* 4. Current work */
+  const plate = k => `<button type="button" class="frame" data-film="${k}" aria-label="Watch ${FILMS[k].name}">${film(k)}</button><figcaption>${FILMS[k].name}</figcaption>`;
+  $("lead").innerHTML = plate(SCHOOL_LEAD);
+  $("rail").innerHTML = SCHOOL.map(k => `<figure>${plate(k)}</figure>`).join("");
+  const slide = d => $("rail").scrollBy({ left: d * $("rail").clientWidth * .7, behavior: calm ? "auto" : "smooth" });
+  $("prev").addEventListener("click", () => slide(-1));
+  $("next").addEventListener("click", () => slide(1));
+  const ends = () => { const r = $("rail"); $("prev").disabled = r.scrollLeft < 8; $("next").disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 8; };
+  $("rail").addEventListener("scroll", ends, { passive: true });
+  addEventListener("resize", ends);
+
+  document.querySelectorAll("video[data-src]").forEach(v => { if (!films.includes(v)) watch.observe(v); });
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; roll(); }).observe($("hero"));
+
+  /* The player: a whole film, with sound */
+  const box = $("player"), big = $("p-video");
+  const quiet = on => { busy = on; seen.forEach(cue); roll(); };
+  const open = k => {
+    const f = FILMS[k];
+    box.classList.toggle("wide", !!f.wide);
+    box.classList.toggle("post", !!f.post);
+    big.poster = `${clip(k)}.jpg`;
+    big.src = `media/full/${k}.mp4`;
+    $("p-name").textContent = f.name;
+    $("p-tag").textContent = f.tag;
+    $("p-text").textContent = f.text || "";
+    $("p-links").innerHTML = (f.links || []).map(link).join("");
+    quiet(true);
+    stop();
+    box.showModal();
+    big.play().catch(() => {});
+  };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-film]"); if (b) open(b.dataset.film); });
+  $("p-close").addEventListener("click", () => box.close());
+  box.addEventListener("click", e => { if (e.target === box) box.close(); });
+  box.addEventListener("close", () => { big.pause(); big.removeAttribute("src"); big.load(); quiet(false); });
+
+  /* Footer */
+  $("lists").innerHTML = PLAYLISTS.map((p, i) => `<li><button type="button" data-list="${i}" aria-haspopup="dialog">${p.name}<span>${p.count} videos</span></button></li>`).join("");
+  const sheet = $("list"), safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+  const still = id => `<img src="photos/lists/${id}.jpg" alt="">`;
+  $("lists").addEventListener("click", e => {
+    const p = PLAYLISTS[e.target.closest("[data-list]")?.dataset.list];
+    if (!p) return;
+    $("sheet").href = `https://www.youtube.com/playlist?list=${p.id}`;
+    $("sheet").innerHTML = `${glow(`photos/lists/${p.videos[0][0]}.jpg`)}<div class="cover"><span class="pic">${still(p.videos[0][0])}<s><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Play all</s></span><h2>${p.name}</h2><p>Playlist, ${p.count} videos</p><p class="go">Open on YouTube <span aria-hidden="true">↗</span></p></div><ol>${p.videos.map(([id, title, by, long]) => `<li><span class="pic">${still(id)}<s>${long}</s></span><span><b>${safe(title)}</b><small>${safe(by)}</small></span></li>`).join("")}</ol>`;
+    quiet(true);
+    sheet.showModal();
+  });
+  $("l-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+  sheet.addEventListener("close", () => quiet(false));
+  $("polaroids").innerHTML = POLAROIDS.map(([f, alt, x, y, r, z]) => `<figure style="--x:${x};--y:${y};--r:${r}deg;z-index:${z}"><img src="photos/polaroid/${f}.jpg" alt="${alt}" loading="lazy"></figure>`).join("");
+  $("mix").href = MIX.href;
+  $("mix").querySelector("b").textContent = MIX.name;
+
+  /* The turntable. It plays Spotify's own 30-second previews of the playlist. */
+  const deck = $("deck"), seek = $("seek"), vol = $("vol"), sound = new Audio();
+  sound.preload = "none";
+  sound.preservesPitch = false;
+  let cut = 0, live = null, on = false, touched = false, deaf = false, speed = 1, slow;
+  const fill = r => r.style.setProperty("--v", `${(r.value - r.min) / (r.max - r.min) * 100}%`);
+  /* The arm: 4 degrees is its rest, 23 the first groove, 51 the last */
+  const needle = p => $("arm").style.setProperty("--arm", `${p == null ? 4 : 23 + 28 * p}deg`);
+  /* A real platter takes a moment to reach speed, and to stop */
+  const turn = to => {
+    cancelAnimationFrame(slow);
+    const all = $("platter").getAnimations({ subtree: true }).filter(a => a.animationName === "spin"), from = all[0]?.playbackRate ?? 0, t0 = performance.now();
+    const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / 900)); all.forEach(a => { a.playbackRate = from + (to - from) * k * (2 - k); }); if (k < 1) slow = requestAnimationFrame(step); };
+    if (all.length) step(t0);
+  };
+  const face = () => {
+    const s = live || TRACKS[cut];
+    $("song").href = `https://open.spotify.com/track/${s.id}`;
+    $("song-art").src = s.art || `photos/mix/${s.id}.jpg`;
+    $("song-title").textContent = s.title;
+    $("song-artist").textContent = s.artist;
+    $("song-label").textContent = deaf && on ? "No sound in this window. Hear it on Spotify" : live ? "Listening now" : cut ? `From ${MIX.name}` : "Last played";
+    deck.classList.toggle("playing", on && !deaf || !!live);
+    $("play").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" : "M8 4.500v15L19.500 12z"}"/></svg>`;
+    $("play").setAttribute("aria-label", on ? "Pause" : "Play");
+    $("start").setAttribute("aria-pressed", on);
+  };
+  const mark = p => { needle(p); seek.value = p * 1000; fill(seek); };
+  const settle = () => { face(); turn(on || !touched ? speed : 0); };
+  /* From the live song, carry on from its place in the playlist */
+  const lift = () => { if (live) { cut = Math.max(0, TRACKS.findIndex(t => t.id === live.id)); live = null; } };
+  const start = async () => {
+    lift();
+    const { src } = TRACKS[cut];
+    touched = on = true;
+    if (sound.src !== src) { sound.src = src; sound.defaultPlaybackRate = sound.playbackRate = speed; mark(0); }
+    settle();
+    try { await sound.play(); deaf = false; } catch (e) { if (e.name === "AbortError") return; deaf = e.name !== "NotAllowedError"; on = deaf; }
+    settle();
+  };
+  const stop = () => { if (!on) return; on = false; sound.pause(); settle(); };
+  const flip = () => on ? stop() : start();
+  const go = d => {
+    lift(); touched = true;
+    cut = (cut + d + TRACKS.length) % TRACKS.length;
+    sound.pause();
+    needle(null); seek.value = 0; fill(seek);
+    on ? start() : settle();
+  };
+  $("play").addEventListener("click", flip);
+  $("start").addEventListener("click", flip);
+  $("platter").addEventListener("click", flip);
+  $("skip").addEventListener("click", () => go(1));
+  $("back").addEventListener("click", () => { if (sound.currentTime > 3 && on) { sound.currentTime = 0; mark(0); } else go(-1); });
+  sound.addEventListener("ended", () => go(1));
+  sound.addEventListener("timeupdate", () => { if (sound.duration && !sound.paused) mark(sound.currentTime / sound.duration); });
+  seek.addEventListener("input", () => { fill(seek); if (sound.duration) { sound.currentTime = seek.value / 1000 * sound.duration; needle(seek.value / 1000); } });
+  const loud = () => { sound.volume = vol.value / 100; sound.muted = vol.value === "0"; fill(vol); };
+  vol.addEventListener("input", loud);
+  [["rpm-33", 1], ["rpm-45", 1.35]].forEach(([id, rate]) => $(id).addEventListener("click", () => {
+    speed = sound.playbackRate = sound.defaultPlaybackRate = rate;
+    ["rpm-33", "rpm-45"].forEach(n => $(n).setAttribute("aria-pressed", n === id));
+    if (on || !touched) turn(speed);
+  }));
+  loud(); fill(seek); needle(null); face();
+
+  /* Until a viewer touches the deck, it shows what Tuhin is playing right now */
+  const listen = async () => {
+    try {
+      const r = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD}`), s = (await r.json()).data?.spotify;
+      if (!r.ok || touched) return;            /* not sharing yet: keep the last song */
+      live = s ? { id: s.track_id, title: s.song, artist: s.artist.replaceAll(";", ","), art: s.album_art_url } : null;
+      face();
+      needle(s ? Math.min(1, (Date.now() - s.timestamps.start) / (s.timestamps.end - s.timestamps.start)) : null);
+      setTimeout(listen, 20000);
+    } catch { /* no outside requests here: keep the last song */ }
+  };
+  listen();
+
+  ends();
+  show(0);
+  tick();
+}

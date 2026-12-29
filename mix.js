@@ -1,0 +1,28 @@
+/* Written by sync-spotify.py. The first record is the last song played. */
+const TRACKS = [
+  {"id": "5V6XcXBrCGI6JOeYr4Uyo3", "title": "Shaam Tanha", "artist": "Agnee", "src": "https://p.scdn.co/mp3-preview/4ee9ae83233172f57a819a8283836cd3beed6390"},
+  {"id": "2qHiyBpxyOXnRGG3t2iE96", "title": "Gone, Gone, Gone", "artist": "Phillip Phillips", "src": "https://p.scdn.co/mp3-preview/cd74015331c05d8441cc56250961150f2dd60319"},
+  {"id": "7JJmb5XwzOO8jgpou264Ml", "title": "There's Nothing Holdin' Me Back", "artist": "Shawn Mendes", "src": "https://p.scdn.co/mp3-preview/a484903cc14132afeb3614b674a01c42a45d8109"},
+  {"id": "3hARuUtzTdUuWH1KiLJlSf", "title": "Window", "artist": "Still Woozy", "src": "https://p.scdn.co/mp3-preview/fce9b58fdc9b285b7bf25c5061b3176341f3eed1"},
+  {"id": "3a0cGrLF6Ac1QqG3PCoIDY", "title": "SHARMEELI", "artist": "Frappe Ash, toorjo dey", "src": "https://p.scdn.co/mp3-preview/b5c843f9903ffdab516d41c49096a98680e07a7b"},
+  {"id": "1yazBO7fdWNDUcr3uuRbTr", "title": "ESWY", "artist": "Aman Sagar, Sanjeeta Bhattacharya", "src": "https://p.scdn.co/mp3-preview/7ddb7ee2e6fd4fbdd6ae9b9565be07d1637b5ec0"},
+  {"id": "0bmp0lE3ArELHqda9PBMVG", "title": "Iktara", "artist": "Amit Trivedi, Kavita Seth, Amitabh Bhattacharya", "src": "https://p.scdn.co/mp3-preview/950bd71c6a54367599d7c008ee2e22771c244f2d"},
+  {"id": "6E6BCsQHXDAdXsrL7zV71N", "title": "Roz Roz", "artist": "The Yellow Diary, Shilpa Rao", "src": "https://p.scdn.co/mp3-preview/bf0a7e40298793a1b288f935ff4a7968084f61c7"},
+  {"id": "5Z2GQ0eBKoatNYqbGayihP", "title": "Lamhey", "artist": "Anubha Bajaj", "src": "https://p.scdn.co/mp3-preview/9e13f39c392199a19b91a747ba3adbc52b8be223"},
+  {"id": "3loLNJnzlEW47eQdaAANfs", "title": "Faasle", "artist": "Anand Bhaskar Collective", "src": "https://p.scdn.co/mp3-preview/f5bc341a7602efe0e5a31eeaf91ef8c45ccd28a7"},
+  {"id": "2dqqDKp2LRm1MsyqxWeRIO", "title": "Lamhe", "artist": "Raghav Chaitanya", "src": "https://p.scdn.co/mp3-preview/12952e453f4bf4b4460a8f0d186697d47ed01f4b"},
+  {"id": "6ZmtxXUXRVjxOhugKkmerC", "title": "Dil Mere", "artist": "The Local Train", "src": "https://p.scdn.co/mp3-preview/c8b36eced4c8417bdca85d5aa8ed51ffb9dc6f8e"},
+  {"id": "2qgXrzJsry4KgYoJCpuaul", "title": "Choo Lo", "artist": "The Local Train", "src": "https://p.scdn.co/mp3-preview/c5d4e05e621bcdbd437dd7db50c5b318934b0851"},
+  {"id": "0PivOoKM1sECNTsZ7K6N3h", "title": "Mizaaj", "artist": "The Local Train", "src": "https://p.scdn.co/mp3-preview/243b077503d8dc31a0fabb4b8027f224eb81e712"},
+  {"id": "4LtSTc3xANVhYeeN69nscM", "title": "Aaftaab", "artist": "The Local Train", "src": "https://p.scdn.co/mp3-preview/da77940382cf3b687d1918f62dac45baf7a24e15"},
+  {"id": "6RtnuC14DOUrvpRgS6WMQX", "title": "Zakir", "artist": "NAALAYAK", "src": "https://p.scdn.co/mp3-preview/9f338e6fc2d0c7d73230d5145b3b3afe245b5bca"},
+  {"id": "3zZ4VnqnGURgm5fYRLy4JV", "title": "Ghar", "artist": "Bharat Chauhan", "src": "https://p.scdn.co/mp3-preview/806969aa8b7a2f8c97c7d8970b4de063302b8444"},
+  {"id": "6YNl1rXbhKvmbMrw9cp3RQ", "title": "Faasle", "artist": "Kaavish, Quratulain Balouch", "src": "https://p.scdn.co/mp3-preview/d953007cc772490572a6113c55418e4ffee40beb"},
+  {"id": "5qtEWwRUX3GKgpWwDQf9SA", "title": "Woh Din", "artist": "Pritam, Arijit Singh", "src": "https://p.scdn.co/mp3-preview/a31a238b2de38440bd4d66a3ba37841455139bee"},
+  {"id": "14eotumM24MhIgzidgN3Jx", "title": "Khaabon Ke Parinday", "artist": "Alyssa Mendonsa, Mohit Chauhan", "src": "https://p.scdn.co/mp3-preview/db66ce20fd42bcb241e03a02b791f0e20228ad85"},
+  {"id": "7eQl3Yqv35ioqUfveKHitE", "title": "Tum Se Hi", "artist": "Pritam, Mohit Chauhan, Irshad Kamil", "src": "https://p.scdn.co/mp3-preview/946fd00e9416ab0404cca62418691233775ba115"},
+  {"id": "2IarWd16hKAvXU8vnEunVb", "title": "Mileya Mileya", "artist": "Sachin-Jigar, Rekha Bhardwaj, Jigar Saraiya", "src": "https://p.scdn.co/mp3-preview/a6b17c4ce565e8b3e6442dae89d825cd5be35230"},
+  {"id": "3V3QbgrOZKtFv5MXzAAdZr", "title": "Locha-E-Ulfat", "artist": "Benny Dayal, Shankar-Ehsaan-Loy, Amitabh Bhattacharya", "src": "https://p.scdn.co/mp3-preview/568bddd44ad1c76b7ff812e7a759e901efe20f3c"},
+  {"id": "0pw3p4gf5homOkvOGOJulF", "title": "Tune Jo Na Kaha", "artist": "Pritam, Mohit Chauhan, Sandeep Shrivastava", "src": "https://p.scdn.co/mp3-preview/bca9875f9ec90427d114476c4a70766d83008bb3"},
+  {"id": "5F79ZdjOwGOhUKRHx94sr1", "title": "Dooriyan", "artist": "Pritam, Mohit Chauhan, Irshad Kamil", "src": "https://p.scdn.co/mp3-preview/110773b0b6fe0795d42b6b3dade8befa2579d9cb"}
+];
