@@ -242,7 +242,7 @@
   const deck = $("deck"), seek = $("seek"), vol = $("vol"), sound = new Audio();
   sound.preload = "none";
   sound.preservesPitch = false;
-  let cut = 0, live = null, on = false, touched = false, deaf = false, speed = 1, slow;
+  let cut = 0, live = null, heard = null, idle, on = false, touched = false, deaf = false, speed = 1, slow;
   const fill = r => r.style.setProperty("--v", `${(r.value - r.min) / (r.max - r.min) * 100}%`);
   /* The arm: 4 degrees is its rest, 23 the first groove, 51 the last */
   const needle = p => $("arm").style.setProperty("--arm", `${p == null ? 4 : 23 + 28 * p}deg`);
@@ -253,22 +253,36 @@
     const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / 900)); all.forEach(a => { a.playbackRate = from + (to - from) * k * (2 - k); }); if (k < 1) slow = requestAnimationFrame(step); };
     if (all.length) step(t0);
   };
+  const first = TRACKS[0];
   const face = () => {
     const s = live || TRACKS[cut];
     $("song").href = `https://open.spotify.com/track/${s.id}`;
     $("song-art").src = s.art || `photos/mix/${s.id}.jpg`;
     $("song-title").textContent = s.title;
     $("song-artist").textContent = s.artist;
-    $("song-label").textContent = deaf && on ? "No sound in this window. Hear it on Spotify" : live ? "Listening now" : cut ? `From ${MIX.name}` : "Last played";
-    deck.classList.toggle("playing", on && !deaf || !!live);
+    $("song-label").textContent = deaf && on ? "No sound in this window. Hear it on Spotify" : s.id === heard?.id ? heard.on ? "Listening now" : "Last played" : s.began || heard && s === first ? "Played earlier" : s === first ? "Last played" : `From ${MIX.name}`;
+    deck.classList.toggle("playing", on && !deaf || !!live?.on);
+    seek.disabled = !!live;
     $("play").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" : "M8 4.500v15L19.500 12z"}"/></svg>`;
     $("play").setAttribute("aria-label", on ? "Pause" : "Play");
     $("start").setAttribute("aria-pressed", on);
   };
   const mark = p => { needle(p); seek.value = p * 1000; fill(seek); };
-  const settle = () => { face(); turn(on || !touched ? speed : 0); };
-  /* From the live song, carry on from its place in the playlist */
-  const lift = () => { if (live) { cut = Math.max(0, TRACKS.findIndex(t => t.id === live.id)); live = null; } };
+  const place = () => Math.min(1, (Date.now() - live.began) / live.len);
+  const tune = () => { live = heard; face(); live.on ? mark(place()) : (mark(0), needle(null)); };
+  /* Twenty seconds after a viewer stops the record, Tuhin's song comes back */
+  const settle = () => {
+    face(); turn(on || !touched ? speed : 0);
+    clearTimeout(idle);
+    if (touched && !on) idle = setTimeout(() => { if (heard) { touched = false; tune(); turn(speed); } }, 20000);
+  };
+  /* A viewer who presses play hears the preview of the song on the deck */
+  const lift = () => {
+    if (!live) return;
+    const i = TRACKS.findIndex(t => t.id === live.id);
+    if (i < 0 && live.src) { if (TRACKS[0] !== first) TRACKS.shift(); TRACKS.unshift(live); }
+    cut = Math.max(0, i); live = null;
+  };
   const start = async () => {
     lift();
     const { src } = TRACKS[cut];
@@ -304,18 +318,30 @@
   }));
   loud(); fill(seek); needle(null); face();
 
-  /* Until a viewer touches the deck, it shows what Tuhin is playing right now */
+  /* Until a viewer touches the deck, it shows what is playing on Tuhin's Spotify.
+     It asks only while the deck is close to the screen. */
+  let from = location.hostname === "subhratuhinn.github.io" ? PLAYING : "", close = false, asking = false, next;
+  try { from = sessionStorage.playingFrom || from; } catch { /* storage is off */ }
   const listen = async () => {
+    clearTimeout(next);
+    if (!from || !close || document.hidden || asking) return;
+    asking = true;
+    let wait = 30000;
     try {
-      const r = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD}`), s = (await r.json()).data?.spotify;
-      if (!r.ok || touched) return;            /* not sharing yet: keep the last song */
-      live = s ? { id: s.track_id, title: s.song, artist: s.artist.replaceAll(";", ","), art: s.album_art_url } : null;
-      face();
-      needle(s ? Math.min(1, (Date.now() - s.timestamps.start) / (s.timestamps.end - s.timestamps.start)) : null);
-      setTimeout(listen, 20000);
-    } catch { /* no outside requests here: keep the last song */ }
+      const r = await fetch(from), s = await r.json();
+      if (r.ok && !s.id) from = "";                /* not connected: keep the first record */
+      if (r.ok && s.id) {
+        heard = { ...s, began: Date.now() - s.ms };
+        if (!touched) tune(); else face();
+        wait = s.on ? Math.min(5000, Math.max(1000, s.len - s.ms + 900)) : 10000;
+      }
+    } catch { /* no signal: keep what is on the deck and ask again */ }
+    asking = false;
+    next = setTimeout(listen, wait);
   };
-  listen();
+  new IntersectionObserver(([e]) => { close = e.isIntersecting; listen(); }, { rootMargin: "600px 0px" }).observe(deck);
+  document.addEventListener("visibilitychange", listen);
+  setInterval(() => { if (live?.on && close) mark(place()); }, 1000);
 
   ends();
   show(0);

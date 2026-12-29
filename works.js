@@ -116,9 +116,9 @@ const EPISODES = ["nyc", "ep3", "ep2", "ep1", "iaff-localhost"];
 const SCHOOL_LEAD = "cohort";
 const SCHOOL = ["launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "foxtale"];
 
-/* The turntable reads what Discord shows for this account, through
-   lanyard.rest. Until that answers it shows the first record in mix.js. */
-const DISCORD = "909452592483016734";
+/* The turntable asks this address what is playing on Tuhin's Spotify. Until it
+   answers, the first record in mix.js is on the deck. */
+const PLAYING = "https://subhratuhin-site.tuhin-visits.workers.dev/now";
 const MIX = { name: "SUBHRAVERSE", href: "https://open.spotify.com/playlist/34Zxm0tvUUZ0s584kSlds0" };
 
 /* Polaroids, one overlapping band, everyone met online first: file, who, nudge
