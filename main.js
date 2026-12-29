@@ -173,10 +173,9 @@
       return made[k];
     };
     const fetchFilm = v => { if (!v.src) { v.preload = "auto"; v.src = v.dataset.src; } };
-    const picture = v => {
-      if (calm) { const i = new Image(); i.src = v.poster; return i.decode().catch(() => {}); }
-      return v.readyState > 1 ? null : new Promise(r => { v.addEventListener("loadeddata", r, { once: true }); setTimeout(r, 1500); });
-    };
+    /* Ready means the film has a frame, or, on a slow line, its still has arrived */
+    const still = v => { const i = new Image(); i.src = v.poster; return i.decode().catch(() => {}); };
+    const picture = v => calm ? still(v) : v.readyState > 1 ? null : new Promise(r => { v.addEventListener("loadeddata", r, { once: true }); setTimeout(() => still(v).then(r), 1500); });
     const light = (m, on) => { m.on = on; m.els.forEach(el => el.classList.toggle("on", on)); };
     const rest = () => Object.values(made).forEach(m => { if (!m.on) { m.v.dataset.off = ""; m.v.pause(); } });
     /* The films either side load early, so they are ready when the mouse gets there */
