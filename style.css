@@ -475,3 +475,6 @@ html:has(dialog[open]) { overflow: hidden; }
   *, *::before, *::after { transition-duration: .01s !important; }
   .belt { overflow-x: auto; }
 }
+
+/* The note that ?me shows */
+.toast { position: fixed; z-index: 30; left: 50%; bottom: 28px; translate: -50% 0; width: max-content; max-width: calc(100vw - 40px); padding: 12px 18px; border-radius: 12px; background: #fff; color: #000; font: 500 15px/1.4 var(--label); letter-spacing: 0; }

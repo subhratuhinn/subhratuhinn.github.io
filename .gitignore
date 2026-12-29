@@ -55,3 +55,6 @@ __pycache__/
 /photos/ring/aman.jpg
 /photos/ring/college.jpg
 /photos/vintage.jpg
+
+# The visitor dashboard: its code and key stay on this Mac
+_dashboard/
