@@ -1,7 +1,6 @@
 # Not part of the public site
 .DS_Store
 _demo-*/
-serve.mjs
 sync-*.py
 __pycache__/
 
