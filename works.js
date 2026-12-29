@@ -114,7 +114,7 @@ const SHELF = [
 
 const EPISODES = ["nyc", "ep3", "ep2", "ep1", "iaff-localhost"];
 const SCHOOL_LEAD = "cohort";
-const SCHOOL = ["launch", "foxtale", "startup", "dmart", "neysa", "podcast", "tam", "internship"];
+const SCHOOL = ["launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "foxtale"];
 
 /* The turntable reads what Discord shows for this account, through
    lanyard.rest. Until that answers it shows the first record in mix.js. */
