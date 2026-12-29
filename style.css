@@ -182,6 +182,7 @@ p { text-wrap: pretty; }
 .stand .lens > * { opacity: 0; transition: opacity .5s ease; }
 .stand .lens > .on { opacity: 1; }
 .stand .lens > .glow.on { opacity: .06; }
+.stand .lens::after { z-index: 9999; }
 .stage .note { height: 50px; max-width: 30em; margin-top: 22px; text-align: center; }
 .shelf h2 { margin: 0 0 36px; }
 .names { display: grid; grid-template: auto 1fr / auto auto; justify-content: space-between; gap: 26px 20px; }
@@ -192,7 +193,7 @@ p { text-wrap: pretty; }
 .names button:hover, .names [aria-pressed=true] { color: #fff; }
 
 .card { display: grid; grid-template-columns: 55fr 45fr; margin-top: var(--air); border-radius: 16px; overflow: hidden; background: #f3f3f8; color: #000; }
-.card-film { position: relative; min-height: 500px; overflow: hidden; background: #111; }
+.card-film { position: relative; isolation: isolate; min-height: 500px; overflow: hidden; background: #111; }
 .card-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; }
 .card-film .on { opacity: 1; }
 .card > div { display: flex; flex-direction: column; padding: 32px 32px 30px; }

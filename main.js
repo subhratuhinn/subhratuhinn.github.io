@@ -149,33 +149,64 @@
   /* Films play only while they are on screen */
   const seen = new Set();
   const cue = v => {
-    if (!seen.has(v) || calm || busy) return v.pause();
+    if (!seen.has(v) || calm || busy || "off" in v.dataset) return v.pause();
     if (!v.src) v.src = v.dataset.src;
     v.muted = true;
     v.play().catch(() => {});
   };
   const watch = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { on ? seen.add(v) : seen.delete(v); cue(v); }), { rootMargin: "100px" });
 
-  /* One frame, many films: pointing at a name, or pressing it, changes the film */
+  /* One frame, many films: pointing at a name, or pressing it, changes the film.
+     The old film stays until the new one has a picture, then the new one fades
+     in on top of it, so the frame is never empty. */
   const picker = (stage, buttons, keys, done) => {
-    const made = {}, set = i => {
-      const k = keys[i], f = FILMS[k];
+    const made = {}, lens = stage.matches(".lens");
+    let now = -1, top = 1, tidy, wait;
+    const make = k => {
+      if (!made[k]) {
+        stage.insertAdjacentHTML("beforeend", (lens ? glow(`${clip(k)}.jpg`) : "") + film(k));
+        const els = [...stage.children].slice(lens ? -2 : -1), v = els.at(-1);
+        made[k] = { els, v, z: 0, on: false };
+        v.dataset.off = "";
+        watch.observe(v);
+      }
+      return made[k];
+    };
+    const fetchFilm = v => { if (!v.src) { v.preload = "auto"; v.src = v.dataset.src; } };
+    const picture = v => {
+      if (calm) { const i = new Image(); i.src = v.poster; return i.decode().catch(() => {}); }
+      return v.readyState > 1 ? null : new Promise(r => { v.addEventListener("loadeddata", r, { once: true }); setTimeout(r, 1500); });
+    };
+    const light = (m, on) => { m.on = on; m.els.forEach(el => el.classList.toggle("on", on)); };
+    const rest = () => Object.values(made).forEach(m => { if (!m.on) { m.v.dataset.off = ""; m.v.pause(); } });
+    /* The films either side load early, so they are ready when the mouse gets there */
+    const warm = () => { if (!calm && matchMedia("(hover: hover)").matches) [now + 1, now - 1].forEach(n => { if (keys[n]) fetchFilm(make(keys[n]).v); }); };
+    const set = async i => {
+      if (i === now) return;
+      const k = keys[i], f = FILMS[k], opening = now < 0, m = make(k);
+      now = i;
       buttons.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
-      if (!made[k]) { stage.insertAdjacentHTML("beforeend", (stage.matches(".lens") ? glow(`${clip(k)}.jpg`) : "") + film(k)); made[k] = [...stage.children].slice(stage.matches(".lens") ? -2 : -1); watch.observe(made[k].at(-1)); }
-      Object.entries(made).forEach(([n, els]) => els.forEach(el => el.classList.toggle("on", n === k)));
-      stage.classList.toggle("wide", !!f.wide);
-      stage.classList.toggle("post", !!f.post);
       stage.dataset.film = k;
       stage.setAttribute("aria-label", `Watch ${f.name}`);
       done(f);
+      delete m.v.dataset.off;
+      if (!opening) { if (!calm) fetchFilm(m.v); cue(m.v); await picture(m.v); if (now !== i) return; }
+      stage.classList.toggle("wide", !!f.wide);
+      stage.classList.toggle("post", !!f.post);
+      clearTimeout(tidy);
+      Object.values(made).filter(o => o.on && o !== m).sort((a, b) => b.z - a.z).slice(1).forEach(o => o.v.pause());   /* covered already */
+      if (m.on) Object.values(made).forEach(o => { if (o.z > m.z) light(o, false); });   /* back to one still underneath */
+      else { m.z = ++top; m.v.style.zIndex = m.z; void m.v.offsetWidth; light(m, true); }
+      tidy = setTimeout(() => { Object.values(made).forEach(o => { if (o !== m) light(o, false); }); rest(); }, 600);
+      if (!opening) warm();
     };
-    let wait;
     buttons.forEach((b, i) => {
       b.addEventListener("click", () => set(i));
       b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") wait = setTimeout(set, 110, i); });
       b.addEventListener("pointerleave", () => clearTimeout(wait));
     });
     set(0);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); warm(); } }).observe(stage);
   };
   $("names").innerHTML = SHELF.map(([group, keys]) => `<div class="g-${group.toLowerCase()}"><small>${group}</small>${keys.map(k => `<button type="button" id="name-${k}">${FILMS[k].name}</button>`).join("")}</div>`).join("");
   picker($("stage"), [...$("names").querySelectorAll("button")], SHELF.flatMap(s => s[1]), f => { $("stage-note").textContent = f.text; });
