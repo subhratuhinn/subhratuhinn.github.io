@@ -190,7 +190,6 @@ p { text-wrap: pretty; }
 .names small { margin-bottom: 6px; font-size: 14px; }
 .names button { padding: 6px 0; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.2; font-weight: 500; letter-spacing: -.022em; white-space: nowrap; color: #ffffff80; transition: color .2s; }
 .names button:hover, .names [aria-pressed=true] { color: #fff; }
-.also { margin-top: 30px; font-size: 16px; color: var(--quiet); }
 
 .card { display: grid; grid-template-columns: 55fr 45fr; margin-top: var(--air); border-radius: 16px; overflow: hidden; background: #f3f3f8; color: #000; }
 .card-film { position: relative; min-height: 500px; overflow: hidden; background: #111; }
@@ -369,7 +368,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .names div { display: contents; }
   .names button { flex: none; min-height: 44px; padding: 0 17px; border-radius: 99px; background: #ffffff1c; font: 500 15px/1 var(--label); letter-spacing: 0; color: var(--text); }
   .names [aria-pressed=true] { background: #fff; color: #000; }
-  .also { margin-top: 0; }
   .buttons { gap: 10px; }
   .buttons > * { font-size: 13px; letter-spacing: .02em; }
   .card { grid-template-columns: minmax(0, 1fr); }
