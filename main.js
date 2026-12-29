@@ -254,6 +254,8 @@
     if (all.length) step(t0);
   };
   const first = TRACKS[0];
+  /* Tuhin's song is on the deck and nobody has paused it */
+  const airing = () => !!live?.on && !touched;
   const face = () => {
     const s = live || TRACKS[cut];
     $("song").href = `https://open.spotify.com/track/${s.id}`;
@@ -261,11 +263,12 @@
     $("song-title").textContent = s.title;
     $("song-artist").textContent = s.artist;
     $("song-label").textContent = deaf && on ? "No sound in this window. Hear it on Spotify" : s.id === heard?.id ? heard.on ? "Listening now" : "Last played" : s.began || heard && s === first ? "Played earlier" : s === first ? "Last played" : `From ${MIX.name}`;
-    deck.classList.toggle("playing", on && !deaf || !!live?.on);
+    const going = on || airing();
+    deck.classList.toggle("playing", going && !(deaf && on));
     seek.disabled = !!live;
-    $("play").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" : "M8 4.500v15L19.500 12z"}"/></svg>`;
-    $("play").setAttribute("aria-label", on ? "Pause" : "Play");
-    $("start").setAttribute("aria-pressed", on);
+    $("play").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${going ? "M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" : "M8 4.500v15L19.500 12z"}"/></svg>`;
+    $("play").setAttribute("aria-label", going ? "Pause" : "Play");
+    $("start").setAttribute("aria-pressed", going);
   };
   const mark = p => { needle(p); seek.value = p * 1000; fill(seek); };
   const place = () => Math.min(1, (Date.now() - live.began) / live.len);
@@ -294,6 +297,8 @@
   };
   const stop = () => { if (!on) return; on = false; sound.pause(); settle(); };
   const flip = () => on ? stop() : start();
+  /* Pause stops Tuhin's song on the deck. Play then lets the viewer hear it. */
+  const press = () => { if (airing()) { touched = true; settle(); } else flip(); };
   const go = d => {
     lift(); touched = true;
     cut = (cut + d + TRACKS.length) % TRACKS.length;
@@ -301,8 +306,8 @@
     needle(null); seek.value = 0; fill(seek);
     on ? start() : settle();
   };
-  $("play").addEventListener("click", flip);
-  $("start").addEventListener("click", flip);
+  $("play").addEventListener("click", press);
+  $("start").addEventListener("click", press);
   $("platter").addEventListener("click", flip);
   $("skip").addEventListener("click", () => go(1));
   $("back").addEventListener("click", () => { if (sound.currentTime > 3 && on) { sound.currentTime = 0; mark(0); } else go(-1); });
@@ -341,7 +346,7 @@
   };
   new IntersectionObserver(([e]) => { close = e.isIntersecting; listen(); }, { rootMargin: "600px 0px" }).observe(deck);
   document.addEventListener("visibilitychange", listen);
-  setInterval(() => { if (live?.on && close) mark(place()); }, 1000);
+  setInterval(() => { if (airing() && close) mark(place()); }, 1000);
 
   ends();
   show(0);
