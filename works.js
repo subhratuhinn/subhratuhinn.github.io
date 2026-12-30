@@ -4,13 +4,17 @@
 
    A film needs three files, all named after its key:
      media/KEY.mp4        a silent clip of a few seconds, shown on the page
-     media/KEY.jpg        a still from it
+     media/KEY.webp       a still from it
      media/full/KEY.mp4   the whole film with sound, opened by a click
    `clip` points at a clip kept somewhere else, here the ones the opening uses.
    `wide: true` marks a landscape film, `post: true` a 4 by 5 one. Links are [label, address].
    A mini-documentary needs only the clip and the still: its card turns over to
    the reel in `insta`, or to the profile when there is none. `still: true`
-   means there is no clip yet, only media/KEY.jpg. */
+   means there is no clip yet, only media/KEY.webp.
+
+   Phones get their own copies from media/phone/, made by sync-phone.py: PHONE
+   lists the films that have a lighter one, and `tall` in HERO names the cut
+   framed for an upright screen. A film in neither is already the right size. */
 
 const FILMS = {
   /* Mini-documentaries */
@@ -60,22 +64,26 @@ const FILMS = {
   "internship": { name: "216 companies for internships", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DfRuHJLBYsf/"]] }
 };
 
-/* The opening films, in order. `film` is what "Watch the film" opens.
-   `at` is where a phone looks, from 0 (left edge) to 100 (right edge); a list
-   of [second, place] pairs slides across as the clip plays. `whole: true`
-   shows a phone the full width instead, for films made of type.
+const PHONE = {
+  "seedhe-maut": "seedhe-maut", "tanmay-bhat": "tanmay-bhat", "bhuvan-bam": "bhuvan-bam", "karan-aujla": "karan-aujla", "samay-raina": "samay-raina", "arpit-bala": "arpit-bala", "satyajit-ray": "satyajit-ray",
+  "preparoo": "preparoo", "seek": "seek", "iaff": "wide-iaff", "arweave": "wide-arweave", "nyc": "wide-nyc"
+};
+
+/* The opening films, in order. `film` is what "Watch the film" opens, `tall`
+   the copy an upright phone plays. `whole: true` shows that phone the full
+   width of the film, for films made of type.
    `light` marks a white film, which gets black text: true for all of it, or a
    list of [from, to] seconds. `ink: true` picks black or white for
    every letter instead, for films whose own type passes under them.
    `lift: true` slides an all-white film up so its words clear the captions. */
 const HERO = [
-  { tab: "Hola Amigo", clip: "hello", at: [[2.2, 14], [3.3, 78]] },
-  { tab: "Arweave India", clip: "hero/arweave", film: "arweave", title: "Arweave India", sub: "Arweave Day India, Bengaluru", kind: "Event film", year: 2025 },
-  { tab: "IAFF", clip: "hero/iaff", film: "iaff", title: "India AI Film Festival", sub: "Qutub Minar, Delhi", kind: "Festival film", year: 2026 },
-  { tab: "Preparoo", clip: "hero/preparoo", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, whole: true, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]] },
-  { tab: "OpenAI", clip: "hero/openai", film: "openai", title: "OpenAI", sub: "It starts with one dot", kind: "Spec film", year: 2026, light: true, at: [[4, 50], [5.6, 6]] },
-  { tab: "Seek Discomfort", clip: "hero/seek", film: "seek", title: "Seek Discomfort", sub: "The obsessed don't wait", kind: "Motion film", year: 2026, whole: true, ink: true, light: true, lift: true },
-  { tab: "Localhost", clip: "hero/nyc", film: "nyc", title: "Localhost", sub: "Life journal of Hardeep, New York", kind: "Vlog series", year: 2026 }
+  { tab: "Hola Amigo", clip: "hello", tall: "hello" },
+  { tab: "Arweave India", clip: "hero/arweave", tall: "arweave", film: "arweave", title: "Arweave India", sub: "Arweave Day India, Bengaluru", kind: "Event film", year: 2025 },
+  { tab: "IAFF", clip: "hero/iaff", tall: "iaff", film: "iaff", title: "India AI Film Festival", sub: "Qutub Minar, Delhi", kind: "Festival film", year: 2026 },
+  { tab: "Preparoo", clip: "hero/preparoo", tall: "preparoo", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, whole: true, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]] },
+  { tab: "OpenAI", clip: "hero/openai", tall: "openai", film: "openai", title: "OpenAI", sub: "It starts with one dot", kind: "Spec film", year: 2026, light: true },
+  { tab: "Seek Discomfort", clip: "hero/seek", tall: "seek", film: "seek", title: "Seek Discomfort", sub: "The obsessed don't wait", kind: "Motion film", year: 2026, whole: true, ink: true, light: true, lift: true },
+  { tab: "Localhost", clip: "hero/nyc", tall: "nyc", film: "nyc", title: "Localhost", sub: "Life journal of Hardeep, New York", kind: "Vlog series", year: 2026 }
 ];
 
 /* Photographs drifting round Who I am: file, angle, distance from the middle,

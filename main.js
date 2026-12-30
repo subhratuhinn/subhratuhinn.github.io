@@ -1,26 +1,40 @@
 {
   const $ = id => document.getElementById(id);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const phone = matchMedia("(max-width: 720px)");
-  const clip = k => `media/${FILMS[k].clip || k}`;
-  const film = k => `<video data-src="${clip(k)}.mp4" poster="${clip(k)}.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>`;
-  const glow = src => `<img class="glow" src="${src}" alt="" aria-hidden="true">`;
+  /* No film starts by itself for people who ask for less motion, or whose browser is saving data */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || !!navigator.connection?.saveData;
+  const phone = matchMedia("(max-width: 720px)"), tall = matchMedia("(max-width: 1024px) and (orientation: portrait)");
+  const clip = k => phone.matches && PHONE[k] ? `media/phone/${PHONE[k]}` : `media/${FILMS[k].clip || k}`;
+  const film = k => `<video data-src="${clip(k)}.mp4" data-poster="${clip(k)}.webp" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+  const glow = src => `<img class="glow" loading="lazy" src="${src}" alt="" aria-hidden="true">`;
   const link = ([name, href]) => `<a href="${href}">${name}</a>`;
 
+  /* A film's still is fetched when the film comes within about a screen of the viewer */
+  const dress = v => { if (!v.poster) v.poster = v.dataset.poster; };
+  const dresser = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { if (on) { dress(v); dresser.unobserve(v); } }), { rootMargin: "800px 400px" });
+
+  /* A phone in low power mode refuses films until it is touched. Its stills
+     stand in, and the first touch starts whatever is on screen. */
+  let refused = false;
+  const play = v => v.play().catch(e => { if (e.name === "NotAllowedError") refused = true; return e; });
+  const wake = () => { if (refused) { refused = false; roll(); seen.forEach(cue); } };
+  ["touchend", "click"].forEach(n => document.addEventListener(n, wake, { passive: true }));
+
   /* 1. Opening films: each plays once, its tab fills as it goes, then the next */
-  let at = 0, held = calm, near = true, busy = false;
-  $("films").innerHTML = HERO.map(h => `<video${h.lift ? ' class="lift"' : ""} data-src="media/${h.clip}.mp4" poster="media/${h.clip}.jpg" muted playsinline preload="none"></video>`).join("");
+  let at = 0, held = calm, near = true, busy = false, rolling = false, moveOn;
+  const cutOf = h => tall.matches ? `media/phone/${h.tall}` : `media/${h.clip}`;
+  $("films").innerHTML = HERO.map(h => `<video${h.lift ? ' class="lift"' : ""} data-src="${cutOf(h)}.mp4" data-poster="${cutOf(h)}.webp" muted playsinline preload="none"></video>`).join("");
   $("tabs").innerHTML = HERO.map((h, i) => `<button type="button" id="tab-${i}" aria-label="${h.tab}">${h.tab}</button>`).join("");
   const films = [...$("films").children], tabs = [...$("tabs").children];
   const load = v => { if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; } };
-  const look = h => {
-    if (!phone.matches || !h.at) return "";
-    const [a, b] = h.at, k = Math.min(1, Math.max(0, (films[at].currentTime - a[0]) / (b[0] - a[0]))), e = k * k * (3 - 2 * k);
-    return `${a[1] + (b[1] - a[1]) * e}% 50%`;
-  };
+  const after = () => (at + 1) % films.length;
   const roll = () => {
     const v = films[at], run = near && !held && !busy && !document.hidden;
-    if (run) { load(v); v.muted = true; v.play().catch(() => {}); } else v.pause();
+    clearTimeout(moveOn);
+    if (run) {
+      load(v); v.muted = true;
+      play(v).then(e => { if (e?.name === "NotAllowedError" && v === films[at]) { tabs[at].style.setProperty("--p", 1); moveOn = setTimeout(() => show(after()), 5000); } });
+    } else v.pause();
+    if (near && !rolling) { rolling = true; requestAnimationFrame(tick); }
     $("hold").classList.toggle("held", held);
     $("hold").setAttribute("aria-label", held ? "Play the opening films" : "Pause the opening films");
   };
@@ -36,17 +50,18 @@
   /* Letter by letter: read the frame under each caption letter, pick black or white */
   const letters = el => { el.innerHTML = [...el.childNodes].map(n => n.nodeType === 3 ? [...n.data].map(c => `<i>${c}</i>`).join("") : `<em>${[...n.textContent].map(c => `<i>${c}</i>`).join("")}</em>`).join(""); };
   const pad = document.createElement("canvas"), pen = pad.getContext("2d", { willReadFrequently: true });
-  pad.width = 192; pad.height = 108;
-  let spots = [], last = 0;
-  /* Where a box on the page falls on the film's 192 by 108 frame */
+  let spots = [], last = 0, W = 192, H = 108;
+  /* Where a box on the page falls on the small copy of the frame, 192 by 108 or, for an upright film, 108 by 162 */
   const onto = () => {
-    const box = $("hero").getBoundingClientRect(), k = Math.max(box.width / 192, box.height / 108);
-    const px = parseFloat(films[at].style.objectPosition || 50) / 100;
-    const dx = (box.width / k - 192) * px, dy = (box.height / k - 108) / 2 - (HERO[at].lift && !phone.matches ? .17 * box.height / k : 0);
+    const box = $("hero").getBoundingClientRect(), k = Math.max(box.width / W, box.height / H);
+    const dx = (box.width / k - W) / 2, dy = (box.height / k - H) / 2 - (HERO[at].lift && !tall.matches ? .17 * box.height / k : 0);
     return (l, t, w, h) => [Math.round((l - box.left) / k - dx), Math.round((t - box.top) / k - dy), Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))];
   };
   const locate = () => {
-    const on = !!HERO[at].ink && !phone.matches, to = onto();
+    const on = !!HERO[at].ink && !tall.matches;
+    [W, H] = tall.matches && !HERO[at].whole ? [108, 162] : [192, 108];
+    pad.width = W; pad.height = H;
+    const to = onto();
     $("hero").classList.toggle("ink", on);
     spots = on ? [...document.querySelectorAll(".slate i")].map(el => { const r = el.getBoundingClientRect(); return [el, ...to(r.left, r.top, r.width, r.height)]; }) : [];
   };
@@ -55,7 +70,7 @@
   const sign = $("sign"), slices = Array(11).fill("#fff");
   const sketch = bright => {
     if (document.body.classList.contains("past")) slices.fill("#fff");
-    else if (!bright || phone.matches && HERO[at].whole) slices.fill(white() ? "#000" : "#fff");
+    else if (!bright || tall.matches && HERO[at].whole) slices.fill(white() ? "#000" : "#fff");
     else {
       const r = sign.getBoundingClientRect(), to = onto(), n = HERO[at].ink ? 11 : 1, pale = HERO[at].ink ? 150 : 172;
       for (let i = 0; i < n; i++) { const l = bright(...to(r.left + r.width * i / n, r.top, r.width / n, r.height)); if (slices[i] === "#fff" ? l > pale : l < pale - 25) slices[i] = slices[i] === "#fff" ? "#000" : "#fff"; }
@@ -65,14 +80,15 @@
     sign.style.background = flat ? slices[0] : `linear-gradient(90deg, ${slices.map((c, i) => `${c} ${i / .11}% ${(i + 1) / .11}%`).join(", ")})`;
   };
   const ink = now => {
-    if (now - last < 80 || films[at].readyState < 2) return;
+    if (now - last < (spots.length ? 80 : 240) || films[at].readyState < 2) return;
     last = now;
+    if (tall.matches && HERO[at].whole) return sketch();
     try {
-      pen.drawImage(films[at], 0, 0, 192, 108);
-      const px = pen.getImageData(0, 0, 192, 108).data;
+      pen.drawImage(films[at], 0, 0, W, H);
+      const px = pen.getImageData(0, 0, W, H).data;
       const bright = (x, y, w, h) => {
         let sum = 0, n = 0;
-        for (let b = Math.max(0, y); b < Math.min(108, y + h); b++) for (let a = Math.max(0, x); a < Math.min(192, x + w); a++) { const p = (b * 192 + a) * 4; sum += px[p] * .3 + px[p + 1] * .59 + px[p + 2] * .11; n++; }
+        for (let b = Math.max(0, y); b < Math.min(H, y + h); b++) for (let a = Math.max(0, x); a < Math.min(W, x + w); a++) { const p = (b * W + a) * 4; sum += px[p] * .3 + px[p + 1] * .59 + px[p + 2] * .11; n++; }
         return sum / (n || 1);
       };
       sketch(bright);
@@ -88,6 +104,7 @@
   const show = i => {
     at = i;
     const h = HERO[i], v = films[i];
+    [i, after()].forEach(n => dress(films[n]));
     films.forEach((f, n) => { f.classList.toggle("on", n === i); if (n !== i) f.pause(); });
     tabs.forEach((t, n) => { t.setAttribute("aria-pressed", n === i); t.style.setProperty("--p", calm && n === i ? 1 : 0); });
     if (v.src) v.currentTime = 0;
@@ -100,37 +117,50 @@
     header();
     const side = $("tabs");
     if (side.scrollWidth > side.clientWidth) side.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: calm ? "auto" : "smooth" });
-    v.style.objectPosition = look(h);
     if (h.ink) [$("h-title"), $("h-sub"), $("h-kind"), $("h-year")].forEach(letters);
     locate();
     roll();
   };
   const tick = now => {
-    const v = films[at];
-    if (near && v.duration) {
-      if (!calm) tabs[at].style.setProperty("--p", v.currentTime / v.duration);
-      if (v.currentTime > 1) load(films[(at + 1) % films.length]);
-      v.style.objectPosition = look(HERO[at]);
+    const v = films[at], all = v.duration;
+    if (!near) { rolling = false; return; }
+    if (all) {
+      if (!calm && !v.paused) tabs[at].style.setProperty("--p", v.currentTime / all);
+      /* The next film waits until this one has arrived, so they never share a slow line */
+      if (!v.paused && (v.buffered.length && v.buffered.end(v.buffered.length - 1) > all - .3 || all - v.currentTime < 2)) load(films[after()]);
       if (Array.isArray(HERO[at].light) && white() !== $("hero").classList.contains("light")) header();
     }
-    if (near) ink(now);
+    ink(now);
     requestAnimationFrame(tick);
   };
-  films.forEach((v, i) => v.addEventListener("ended", () => { if (i === at) show((i + 1) % films.length); }));
+  films.forEach((v, i) => v.addEventListener("ended", () => { if (i === at) show(after()); }));
+  /* A finger swipes to the next film or the one before */
+  let down;
+  $("hero").addEventListener("touchstart", e => { down = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+  $("hero").addEventListener("touchend", e => {
+    const up = e.changedTouches[0], x = down ? up.clientX - down.clientX : 0;
+    if (Math.abs(x) > 45 && Math.abs(x) > 1.6 * Math.abs(up.clientY - down.clientY)) show((at + (x < 0 ? 1 : films.length - 1)) % films.length);
+    down = null;
+  }, { passive: true });
+  /* Turning the phone swaps the upright cuts for the wide ones, and back */
+  tall.addEventListener("change", () => {
+    films.forEach((v, i) => { const c = cutOf(HERO[i]); v.dataset.src = `${c}.mp4`; v.dataset.poster = `${c}.webp`; v.removeAttribute("poster"); if (v.src) { v.removeAttribute("src"); v.load(); } });
+    show(at);
+  });
   tabs.forEach((t, i) => t.addEventListener("click", () => { held = calm; show(i); }));
   $("hold").addEventListener("click", () => { held = !held; roll(); });
   $("h-watch").addEventListener("click", () => open(HERO[at].film));
   document.addEventListener("visibilitychange", roll);
 
   /* 2. Who am I */
-  $("ring").innerHTML = RING.map(([f, a, d, t, s, o], i) => `<span style="--a:${a}deg;--d:${d};--s:${s};--x:${[20, -16, 12, -22][i % 4]}px;--y:${[-14, 22, 17, -20, 12][i % 5]}px;--w:${7 + i * 5 % 6}s;opacity:${o}"><b><img src="photos/ring/${f}.jpg" alt="" style="--t:${t}deg"></b></span>`).join("");
-  $("jobs").innerHTML = JOBS.map(([role, name, href, mark, when]) => `<li><img src="photos/work/${mark}" alt=""><div><b>${role}</b><a href="${href}">${name}</a></div>${when ? `<small>${when}</small>` : ""}</li>`).join("");
+  $("ring").innerHTML = RING.map(([f, a, d, t, s, o], i) => `<span style="--a:${a}deg;--d:${d};--s:${s};--x:${[20, -16, 12, -22][i % 4]}px;--y:${[-14, 22, 17, -20, 12][i % 5]}px;--w:${7 + i * 5 % 6}s;opacity:${o}"><b><img loading="lazy" src="photos/ring/${f}.webp" alt="" style="--t:${t}deg"></b></span>`).join("");
+  $("jobs").innerHTML = JOBS.map(([role, name, href, mark, when]) => `<li><img loading="lazy" src="photos/work/${mark}" alt=""><div><b>${role}</b><a href="${href}">${name}</a></div>${when ? `<small>${when}</small>` : ""}</li>`).join("");
 
   /* 3. What I do */
   const camera = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><path d="M17.2 6.8h.01"/></svg>`;
   $("docs").innerHTML = DOCS.map((k, i) => {
     const f = FILMS[k];
-    return `<div class="flip${calm ? "" : " turned"}" style="--n:${i}"><div class="flipper"><div class="lens" aria-hidden="true">${glow(`${clip(k)}.jpg`)}${f.still ? `<img class="on" src="${clip(k)}.jpg" alt="">` : film(k).replace("<video", '<video class="on"')}<span>${f.name}</span></div><a class="lens rear" href="${f.insta || PROFILE}">${glow(`${clip(k)}.jpg`)}${camera}<small>${f.name}</small><b>Check on Instagram</b></a></div></div>`;
+    return `<div class="flip${calm ? "" : " turned"}" style="--n:${i}"><div class="flipper"><div class="lens" aria-hidden="true">${glow(`${clip(k)}.webp`)}${f.still ? `<img class="on" loading="lazy" src="${clip(k)}.webp" alt="">` : film(k).replace("<video", '<video class="on"')}<span>${f.name}</span></div><a class="lens rear" href="${f.insta || PROFILE}">${glow(`${clip(k)}.webp`)}${camera}<small>${f.name}</small><b>Check on Instagram</b></a></div></div>`;
   }).join("");
   /* A mouse or the Tab key turns a card in CSS. A finger taps it over, then taps the link. */
   const cards = [...$("docs").children], mouse = matchMedia("(hover: hover)");
@@ -143,7 +173,7 @@
   });
   const arrive = new IntersectionObserver(es => es.forEach(({ target: c, isIntersecting: on }) => { if (on) { arrive.unobserve(c); setTimeout(() => c.classList.remove("turned"), 250 + c.style.getPropertyValue("--n") % 3 * 160); } }), { threshold: .35 });
   cards.forEach(c => arrive.observe(c));
-  const run = LOGOS.map(([f, name, h]) => `<li><img src="photos/logos/${f}" alt="${name}" style="height:${h}px"></li>`).join("");
+  const run = LOGOS.map(([f, name, h]) => `<li><img fetchpriority="low" src="photos/logos/${f}" alt="${name}" style="height:${h}px"></li>`).join("");
   $("belt").innerHTML = `<ul>${run}</ul>` + (calm ? "" : `<ul aria-hidden="true">${run.replace(/alt="[^"]*"/g, 'alt=""')}</ul>`);
 
   /* Films play only while they are on screen */
@@ -152,9 +182,10 @@
     if (!seen.has(v) || calm || busy || "off" in v.dataset) return v.pause();
     if (!v.src) v.src = v.dataset.src;
     v.muted = true;
-    v.play().catch(() => {});
+    play(v);
   };
-  const watch = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { on ? seen.add(v) : seen.delete(v); cue(v); }), { rootMargin: "100px" });
+  /* A film flicked past is left alone: it has to stay on screen a moment to be fetched */
+  const watch = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => { on ? seen.add(v) : seen.delete(v); on && !v.src ? setTimeout(cue, 140, v) : cue(v); }), { rootMargin: "100px" });
 
   /* One frame, many films: pointing at a name, or pressing it, changes the film.
      The old film stays until the new one has a picture, then the new one fades
@@ -164,17 +195,17 @@
     let now = -1, top = 1, tidy, wait;
     const make = k => {
       if (!made[k]) {
-        stage.insertAdjacentHTML("beforeend", (lens ? glow(`${clip(k)}.jpg`) : "") + film(k));
+        stage.insertAdjacentHTML("beforeend", (lens ? glow(`${clip(k)}.webp`) : "") + film(k));
         const els = [...stage.children].slice(lens ? -2 : -1), v = els.at(-1);
         made[k] = { els, v, z: 0, on: false };
         v.dataset.off = "";
-        watch.observe(v);
+        watch.observe(v); dresser.observe(v);
       }
       return made[k];
     };
     const fetchFilm = v => { if (!v.src) { v.preload = "auto"; v.src = v.dataset.src; } };
     /* Ready means the film has a frame, or, on a slow line, its still has arrived */
-    const still = v => { const i = new Image(); i.src = v.poster; return i.decode().catch(() => {}); };
+    const still = v => { const i = new Image(); i.src = v.dataset.poster; return i.decode().catch(() => {}); };
     const picture = v => calm ? still(v) : v.readyState > 1 ? null : new Promise(r => { v.addEventListener("loadeddata", r, { once: true }); setTimeout(() => still(v).then(r), 1500); });
     const light = (m, on) => { m.on = on; m.els.forEach(el => el.classList.toggle("on", on)); };
     const rest = () => Object.values(made).forEach(m => { if (!m.on) { m.v.dataset.off = ""; m.v.pause(); } });
@@ -185,6 +216,8 @@
       const k = keys[i], f = FILMS[k], opening = now < 0, m = make(k);
       now = i;
       buttons.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+      const row = buttons[i].closest("[role=group]"), b = buttons[i].getBoundingClientRect(), r = row.getBoundingClientRect();
+      if (!opening && row.scrollWidth > row.clientWidth) row.scrollBy({ left: b.left + b.width / 2 - r.left - r.width / 2, behavior: calm ? "auto" : "smooth" });
       stage.dataset.film = k;
       stage.setAttribute("aria-label", `Watch ${f.name}`);
       done(f);
@@ -223,8 +256,11 @@
   $("rail").addEventListener("scroll", ends, { passive: true });
   addEventListener("resize", ends);
 
-  document.querySelectorAll("video[data-src]").forEach(v => { if (!films.includes(v)) watch.observe(v); });
+  document.querySelectorAll("video[data-src]").forEach(v => { if (!films.includes(v)) { watch.observe(v); dresser.observe(v); } });
   new IntersectionObserver(([e]) => { near = e.isIntersecting; roll(); }).observe($("hero"));
+  /* Whatever moves by itself rests while it is off screen */
+  const rest = new IntersectionObserver(es => es.forEach(({ target: t, isIntersecting: on }) => t.classList.toggle("rest", !on)));
+  document.querySelectorAll(".sky, .belt, .deck").forEach(t => rest.observe(t));
 
   /* The player: a whole film, with sound */
   const box = $("player"), big = $("p-video");
@@ -233,7 +269,7 @@
     const f = FILMS[k];
     box.classList.toggle("wide", !!f.wide);
     box.classList.toggle("post", !!f.post);
-    big.poster = `${clip(k)}.jpg`;
+    big.poster = `${clip(k)}.webp`;
     big.src = `media/full/${k}.mp4`;
     $("p-name").textContent = f.name;
     $("p-tag").textContent = f.tag;
@@ -264,7 +300,7 @@
   $("l-close").addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
   sheet.addEventListener("close", () => quiet(false));
-  $("polaroids").innerHTML = POLAROIDS.map(([f, alt, x, y, r, z]) => `<figure style="--x:${x};--y:${y};--r:${r}deg;z-index:${z}"><img src="photos/polaroid/${f}.jpg" alt="${alt}" loading="lazy"></figure>`).join("");
+  $("polaroids").innerHTML = POLAROIDS.map(([f, alt, x, y, r, z]) => `<figure style="--x:${x};--y:${y};--r:${r}deg;z-index:${z}"><img loading="lazy" src="photos/polaroid/${f}.webp" alt="${alt}"></figure>`).join("");
   $("mix").href = MIX.href;
   $("mix").querySelector("b").textContent = MIX.name;
 
@@ -360,6 +396,9 @@
     ["rpm-33", "rpm-45"].forEach(n => $(n).setAttribute("aria-pressed", n === id));
     if (on || !touched) turn(speed);
   }));
+  /* An iPhone keeps the volume to its own buttons, so the slider goes */
+  sound.volume = .5;
+  deck.classList.toggle("fixed", sound.volume !== .5);
   loud(); fill(seek); needle(null); face();
 
   /* Until a viewer touches the deck, it shows what is playing on Tuhin's Spotify.
@@ -383,11 +422,10 @@
     asking = false;
     next = setTimeout(listen, wait);
   };
-  new IntersectionObserver(([e]) => { close = e.isIntersecting; listen(); }, { rootMargin: "600px 0px" }).observe(deck);
+  new IntersectionObserver(([e]) => { close = e.isIntersecting; if (close) deck.parentNode.classList.add("lit"); listen(); }, { rootMargin: "600px 0px" }).observe(deck);
   document.addEventListener("visibilitychange", listen);
   setInterval(() => { if (airing() && close) mark(place()); }, 500);
 
   ends();
   show(0);
-  tick();
 }

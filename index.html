@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Tuhin Subhra Biswas</title>
 <meta name="claude:search" content="A video portfolio for Tuhin Subhra Biswas. Seven full-screen films play in turn with small captions and filling tabs, then sections on black: three facts among drifting photographs, work experience, mini-documentaries on glass cards that turn over to Instagram, films for brands, Localhost episodes and Dhandha School reels. It ends with YouTube playlist previews, a glass turntable that plays song previews, and polaroids. Also called a showreel site or creator portfolio.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <meta name="description" content="Tuhin Subhra Biswas makes mini-documentaries on creators and films for brands, and is Head of Growth at Dhandha School.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://subhratuhinn.github.io/">
@@ -18,10 +19,10 @@
 <meta property="og:image:alt" content="Hey folks, I'm Tuhin and I love playing with visuals">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="photos/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&display=swap">
-<link rel="stylesheet" href="style.css?v=c41d9223">
+<link rel="preload" as="image" href="media/phone/hello.webp" media="(max-width: 1024px) and (orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="media/hello.webp" media="not all and (max-width: 1024px) and (orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/instrument-sans.woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=65c2e0ba">
 <script src="visits.js?v=42ec4227" async></script>
 </head>
 <body>
@@ -106,7 +107,7 @@
   <section class="card" id="localhost">
     <button type="button" class="card-film" id="ep-film"><span class="aim"></span></button>
     <div>
-      <img class="mark" src="photos/logos/localhost.svg" alt="Localhost">
+      <img class="mark" loading="lazy" src="photos/logos/localhost.svg" alt="Localhost">
       <h2>Content and Marketing for Localhost HQ</h2>
       <p id="ep-text"></p>
       <div class="chips" id="eps" role="group" aria-label="Choose an episode"></div>
@@ -137,7 +138,7 @@
     <div class="music" aria-label="What I'm listening to">
       <div class="glass deck" id="deck">
         <div class="plinth">
-          <div class="platter" id="platter"><div class="disc"><img id="song-art" alt=""></div></div>
+          <div class="platter" id="platter"><div class="disc"><img id="song-art" loading="lazy" alt=""></div></div>
           <svg class="arm" viewBox="0 0 460 356" aria-hidden="true">
             <defs>
               <linearGradient id="tube" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
@@ -151,7 +152,7 @@
               <g transform="rotate(17 377 262)"><rect x="367" y="246" width="20" height="38" rx="4" fill="#fff" fill-opacity=".9"/><rect x="371" y="276" width="12" height="12" rx="2" fill="#14181f"/><path d="M387 254h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
             </g>
             <circle cx="398" cy="84" r="11" fill="#fff" fill-opacity=".92"/>
-            <text x="435" y="176" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing=".8" fill="#fff">VOL</text>
+            <text class="vol-word" x="435" y="176" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing=".8" fill="#fff">VOL</text>
           </svg>
           <button type="button" class="start" id="start" aria-label="Start or stop the record"></button>
           <div class="speed" role="group" aria-label="Record speed"><button type="button" id="rpm-33" aria-pressed="true">33</button><button type="button" id="rpm-45" aria-pressed="false">45</button></div>
@@ -167,12 +168,12 @@
           <div class="along"><span id="t-now" aria-hidden="true">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song"><span id="t-all" aria-hidden="true">0:30</span></div>
         </div>
       </div>
-      <a class="glass mix" id="mix"><img src="photos/playlist.jpg" alt=""><span><b></b><i>My Spotify playlist</i></span></a>
+      <a class="glass mix" id="mix"><img loading="lazy" src="photos/playlist.webp" alt=""><span><b></b><i>My Spotify playlist</i></span></a>
     </div>
   </section>
 
   <footer class="end" id="contact">
-    <h2><img src="photos/thanks.png" width="1400" height="170" loading="lazy" alt="Thanks for reading till the very end"></h2>
+    <h2><img loading="lazy" src="photos/thanks.webp" width="1290" height="157" alt="Thanks for reading till the very end"></h2>
     <p>I hope to add value by sharing resources and offering a glimpse into my creative side. For work queries, DM me on Instagram <a href="https://www.instagram.com/subhratuhinn/">@subhratuhinn</a></p>
     <ul>
       <li><a href="https://www.linkedin.com/in/subhratuhin/">LinkedIn</a></li>
@@ -203,9 +204,9 @@
   <button type="button" class="close" id="l-close">Close</button>
 </dialog>
 
-<script src="works.js?v=e09fa384"></script>
+<script src="works.js?v=eccebee4"></script>
 <script src="lists.js?v=0970a70f"></script>
 <script src="mix.js?v=8ce1f0c3"></script>
-<script src="main.js?v=340e6b36"></script>
+<script src="main.js?v=1c670f25"></script>
 </body>
 </html>
