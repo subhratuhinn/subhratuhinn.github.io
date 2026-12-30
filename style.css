@@ -110,13 +110,6 @@ p { text-wrap: pretty; }
 .ring img { aspect-ratio: 1; object-fit: cover; border-radius: 4px; transform: rotate(var(--t)); }
 .who-text { position: relative; width: min(590px, 100% - 2 * var(--gut)); padding-top: 40px; }
 .who h2 { margin-top: 34px; font-size: clamp(29px, 2.75vw, 42px); line-height: 1.16; }
-/* A small pixel arrow and camera in the gaps of the line, dimmer than the words */
-.prop { position: relative; }
-.prop img { position: absolute; max-width: none; height: auto; opacity: .7; pointer-events: none; }
-.prop .cursor { width: .4em; right: calc(100% - .02em); top: .74em; transform: rotate(72deg); }
-.prop .camera { width: .86em; left: calc(100% + .16em); top: .4em; transform: rotate(5deg); }
-@media (max-width: 640px) { .who h2 { max-width: 12em; margin-inline: auto; } }
-@media (max-width: 359px) { .prop .camera { left: calc(100% - .3em); top: 1.1em; } }
 .who ol { display: grid; gap: 30px; margin-top: 46px; }
 .who li { font-size: clamp(19px, 1.5vw, 22px); line-height: 1.35; letter-spacing: -.02em; color: #ffffffb3; text-wrap: balance; }
 .who li em { font-weight: 500; }

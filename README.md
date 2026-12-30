@@ -45,5 +45,3 @@ A mini-documentary needs only the clip and the still. Its card turns over to the
 ## Reuse
 
 The films, photos and brand logos are here so the site can run. Ask [@subhratuhinn](https://www.instagram.com/subhratuhinn/) before you use them anywhere else.
-
-The camera in "Who am I?" comes from [a CC0 photograph](https://www.flickr.com/photos/10456228@N00/4465556640), free to use. The pixel arrow was drawn for this site.
