@@ -126,9 +126,11 @@ p { text-wrap: pretty; }
 .jobs p { max-width: 26em; margin-top: 22px; color: var(--text); }
 
 /* 3. What I do */
-.pair { display: grid; grid-template-columns: minmax(0, 589fr) minmax(0, 528fr); gap: 56px clamp(40px, 5.8vw, 84px); padding-top: var(--air); }
-/* The words and the films start on one line and end on one line */
-.pair .text { display: flex; flex-direction: column; min-width: 0; }
+.pair { display: grid; grid-template-columns: minmax(0, 589fr) minmax(0, 528fr); gap: 56px clamp(40px, 5.8vw, 84px); padding-top: var(--air); container-type: inline-size; }
+/* The words are as tall as the wide film and the first row (--w is the films'
+   width), then travel down beside the second row */
+.pair .text { --w: calc((100cqw - clamp(40px, 5.8vw, 84px)) * 528 / 1117); align-self: start; display: flex; flex-direction: column; min-width: 0; min-height: calc(var(--w) / 1.39 + 14px + (var(--w) - 28px) / 3 * 1.6); }
+@media (min-height: 780px) { .pair .text { position: sticky; top: 100px; } }
 .pair .text h2 { max-width: 12.6em; margin: 48px 0 38px; }
 .text h2 { margin: 22px 0 18px; }
 .text > p:not([class]) { max-width: 26em; color: var(--text); }
@@ -154,17 +156,10 @@ p { text-wrap: pretty; }
 .lens .glow { opacity: .06; }
 .lens > .on:not(.glow), .lens > video { position: absolute; z-index: 2; inset: var(--rim); width: calc(100% - 2 * var(--rim)); height: calc(100% - 2 * var(--rim)); object-fit: cover; border-radius: calc(18px - var(--rim)); background: #111; }
 
-/* Mini-documentary cards turn over to their reel. One wide card, then a row of
-   six that shows three and glides to the other three. */
-.stack { --gap: 14px; position: relative; display: grid; align-content: start; gap: var(--gap); min-width: 0; }
-.flip { --rim: 7px; --foot: 25px; flex: none; width: calc((100% - 2 * var(--gap)) / 3); aspect-ratio: 5 / 8; perspective: 1100px; scroll-snap-align: start; }
-.stack > .flip { width: auto; --rim: 9px; --foot: 29px; aspect-ratio: 1.39; perspective: 1700px; }
-.trio { display: flex; gap: var(--gap); margin-block: -14px; padding-block: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-.trio::-webkit-scrollbar { display: none; }
-.dots { position: absolute; top: calc(100% + 16px); left: 50%; translate: -50% 0; display: flex; gap: 6px; }
-.dots button { position: relative; width: 18px; height: 2px; border-radius: 2px; background: #ffffff3d; transition: background .3s, width .3s; }
-.dots [aria-pressed=true] { width: 28px; background: #fff; }
-.dots button::after { content: ""; position: absolute; inset: -14px -3px; }
+/* Mini-documentary cards turn over to their reel: one wide, then two rows of three */
+.stack { --gap: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: var(--gap); }
+.flip { --rim: 7px; --foot: 25px; aspect-ratio: 5 / 8; perspective: 1100px; }
+.flip:first-child { grid-column: 1 / -1; --rim: 9px; --foot: 29px; aspect-ratio: 1.39; perspective: 1700px; }
 .flipper { height: 100%; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.35, .1, .2, 1); }
 .flip .lens { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip .lens > .on { height: calc(100% - 2 * var(--rim) - var(--foot)); }
@@ -175,8 +170,8 @@ p { text-wrap: pretty; }
 .rear svg { width: 24px; margin-bottom: 7px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; }
 .rear small { font-size: 12px; color: #ffffffd9; }
 .rear b { font-weight: 600; font-size: 14px; line-height: 1.25; letter-spacing: -.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-wrap: balance; }
-.stack > .flip .rear b { font-size: 18px; }
-.stack > .flip .rear svg { width: 30px; }
+.flip:first-child .rear b { font-size: 18px; }
+.flip:first-child .rear svg { width: 30px; }
 .turned .flipper, .on > .flipper, .flip:has(:focus-visible) .flipper { transform: rotateY(180deg); }
 @media (hover: hover) { .flip:hover .flipper { transform: rotateY(180deg); } }
 
@@ -405,8 +400,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .names button { flex: none; min-height: 40px; padding: 0 15px; border-radius: 99px; background: #ffffff1c; font: 500 13.5px/1 var(--label); letter-spacing: 0; color: var(--text); }
   .names [aria-pressed=true] { background: #fff; color: #000; }
   .buttons { gap: 10px; padding-top: 32px; }
+  .pair .text { position: static; min-height: 0; }
   .pair .text h2 { margin: 24px 0 18px; }
-  .stack { margin-bottom: 20px; }
   .card { grid-template-columns: minmax(0, 1fr); }
   .card-film { min-height: 0; aspect-ratio: 16 / 11; }
   .card > div { padding: 22px 20px 20px; }
@@ -465,7 +460,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .jobs li div { grid-template-columns: minmax(0, 1fr); }
   .stack { --gap: 9px; }
   .flip { --rim: 5px; --foot: 25px; }
-  .stack > .flip { --rim: 8px; }
+  .flip:first-child { --rim: 8px; }
   .flip .lens { border-radius: 14px; }
   .flip .lens > .on:not(.glow) { border-radius: calc(14px - var(--rim)); }
   .flip .lens > span { font-size: 11.5px; }

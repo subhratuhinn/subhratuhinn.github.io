@@ -96,7 +96,7 @@ const JOBS = [
   ["Video Editor", "Zave.Penny", "https://zave.app/", "zave.svg"]
 ];
 
-/* One wide card, then a row that shows three at a time */
+/* One wide card, then two rows of three */
 const DOCS = ["seedhe-maut", "tanmay-bhat", "bhuvan-bam", "karan-aujla", "samay-raina", "arpit-bala", "satyajit-ray"];
 const PROFILE = "https://www.instagram.com/subhratuhinn/";
 
