@@ -26,6 +26,9 @@
   $("tabs").innerHTML = HERO.map((h, i) => `<button type="button" id="tab-${i}" aria-label="${h.tab}">${h.tab}</button>`).join("");
   const films = [...$("films").children], tabs = [...$("tabs").children];
   const load = v => { if (!v.src) { v.src = v.dataset.src; v.preload = "auto"; } };
+  const arrived = v => v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) > v.duration - .3;
+  /* A film left before it has arrived stops downloading, so the one on screen gets the whole line */
+  const drop = v => setTimeout(() => { if (v !== films[at] && v.src && !arrived(v)) { v.removeAttribute("src"); v.load(); } }, 700);
   const after = () => (at + 1) % films.length;
   const roll = () => {
     const v = films[at], run = near && !held && !busy && !document.hidden;
@@ -104,7 +107,7 @@
     at = i;
     const h = HERO[i], v = films[i];
     [i, after()].forEach(n => dress(films[n]));
-    films.forEach((f, n) => { f.classList.toggle("on", n === i); if (n !== i) f.pause(); });
+    films.forEach((f, n) => { f.classList.toggle("on", n === i); if (n !== i) { f.pause(); drop(f); } });
     tabs.forEach((t, n) => { t.setAttribute("aria-pressed", n === i); t.style.setProperty("--p", calm && n === i ? 1 : 0); });
     if (v.src) v.currentTime = 0;
     $("h-title").textContent = h.title || "";
@@ -125,7 +128,7 @@
     if (all) {
       if (!calm && !v.paused) tabs[at].style.setProperty("--p", v.currentTime / all);
       /* The next film waits until this one has arrived, so they never share a slow line */
-      if (!v.paused && (v.buffered.length && v.buffered.end(v.buffered.length - 1) > all - .3 || all - v.currentTime < 2)) load(films[after()]);
+      if (!v.paused && (arrived(v) || all - v.currentTime < 2)) load(films[after()]);
       if (Array.isArray(HERO[at].light) && white() !== $("hero").classList.contains("light")) header();
     }
     ink(now);
