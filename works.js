@@ -70,19 +70,19 @@ const PHONE = {
 };
 
 /* The opening films, in order. `film` is what "Watch the film" opens, `tall`
-   the copy an upright phone plays. `whole: true` shows that phone the full
-   width of the film, for films made of type.
+   the copy an upright phone or tablet plays, edge to edge.
    `light` marks a white film, which gets black text: true for all of it, or a
-   list of [from, to] seconds. `ink: true` picks black or white for
+   list of [from, to] seconds. `tallLight` is the same list for the upright
+   copy, where the camera shows other parts. `ink: true` picks black or white for
    every letter instead, for films whose own type passes under them.
    `lift: true` slides an all-white film up so its words clear the captions. */
 const HERO = [
   { tab: "Hola Amigo", clip: "hello", tall: "hello" },
   { tab: "Arweave India", clip: "hero/arweave", tall: "arweave", film: "arweave", title: "Arweave India", sub: "Arweave Day India, Bengaluru", kind: "Event film", year: 2025 },
   { tab: "IAFF", clip: "hero/iaff", tall: "iaff", film: "iaff", title: "India AI Film Festival", sub: "Qutub Minar, Delhi", kind: "Festival film", year: 2026 },
-  { tab: "Preparoo", clip: "hero/preparoo", tall: "preparoo", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, whole: true, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]] },
-  { tab: "OpenAI", clip: "hero/openai", tall: "openai", film: "openai", title: "OpenAI", sub: "It starts with one dot", kind: "Spec film", year: 2026, light: true },
-  { tab: "Seek Discomfort", clip: "hero/seek", tall: "seek", film: "seek", title: "Seek Discomfort", sub: "The obsessed don't wait", kind: "Motion film", year: 2026, whole: true, ink: true, light: true, lift: true },
+  { tab: "Preparoo", clip: "hero/preparoo", tall: "preparoo-full", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]], tallLight: [[0, 4.4], [4.55, 9.06], [11.12, 60]] },
+  { tab: "OpenAI", clip: "hero/openai", tall: "openai-full", film: "openai", title: "OpenAI", sub: "It starts with one dot", kind: "Spec film", year: 2026, light: true },
+  { tab: "Seek Discomfort", clip: "hero/seek", tall: "seek-full", film: "seek", title: "Seek Discomfort", sub: "The obsessed don't wait", kind: "Motion film", year: 2026, ink: true, light: true, lift: true },
   { tab: "Localhost", clip: "hero/nyc", tall: "nyc", film: "nyc", title: "Localhost", sub: "Life journal of Hardeep, New York", kind: "Vlog series", year: 2026 }
 ];
 

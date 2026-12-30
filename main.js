@@ -39,7 +39,7 @@
     $("hold").setAttribute("aria-label", held ? "Play the opening films" : "Pause the opening films");
   };
   /* Black text while a white film, or a white stretch of one, is on */
-  const white = () => { const l = HERO[at].light, t = films[at].currentTime; return Array.isArray(l) ? l.some(([a, b]) => t >= a && t < b) : !!l; };
+  const white = () => { const h = HERO[at], l = tall.matches && h.tallLight || h.light, t = films[at].currentTime; return Array.isArray(l) ? l.some(([a, b]) => t >= a && t < b) : !!l; };
   const header = () => {
     const past = scrollY > $("hero").offsetHeight - 60, l = white();
     document.body.classList.toggle("past", past);
@@ -47,30 +47,30 @@
     $("hero").classList.toggle("light", l);
     if (past) sketch();
   };
-  /* Letter by letter: read the frame under each caption letter, pick black or white */
+  /* Letter by letter: read the frame under each caption letter and button, pick black or white */
   const letters = el => { el.innerHTML = [...el.childNodes].map(n => n.nodeType === 3 ? [...n.data].map(c => `<i>${c}</i>`).join("") : `<em>${[...n.textContent].map(c => `<i>${c}</i>`).join("")}</em>`).join(""); };
   const pad = document.createElement("canvas"), pen = pad.getContext("2d", { willReadFrequently: true });
   let spots = [], last = 0, W = 192, H = 108;
-  /* Where a box on the page falls on the small copy of the frame, 192 by 108 or, for an upright film, 108 by 162 */
+  /* Where a box on the page falls on the small copy of the frame, 192 by 108 or, for an upright film, 108 wide */
   const onto = () => {
     const box = $("hero").getBoundingClientRect(), k = Math.max(box.width / W, box.height / H);
     const dx = (box.width / k - W) / 2, dy = (box.height / k - H) / 2 - (HERO[at].lift && !tall.matches ? .17 * box.height / k : 0);
     return (l, t, w, h) => [Math.round((l - box.left) / k - dx), Math.round((t - box.top) / k - dy), Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))];
   };
   const locate = () => {
-    const on = !!HERO[at].ink && !tall.matches;
-    [W, H] = tall.matches && !HERO[at].whole ? [108, 162] : [192, 108];
+    const on = !!HERO[at].ink, v = films[at];
+    [W, H] = tall.matches ? [108, Math.round(108 * (v.videoHeight / v.videoWidth || 1.5))] : [192, 108];
     pad.width = W; pad.height = H;
     const to = onto();
     $("hero").classList.toggle("ink", on);
-    spots = on ? [...document.querySelectorAll(".slate i")].map(el => { const r = el.getBoundingClientRect(); return [el, ...to(r.left, r.top, r.width, r.height)]; }) : [];
+    spots = on ? [...document.querySelectorAll(".slate i, .slate button")].map(el => { const r = el.getBoundingClientRect(); return [el, ...to(r.left, r.top, r.width, r.height)]; }) : [];
   };
   /* The signature turns black over a pale frame and white over a dark one.
      Over a film made of type it does so in eleven slices, about one a letter. */
   const sign = $("sign"), slices = Array(11).fill("#fff");
   const sketch = bright => {
     if (document.body.classList.contains("past")) slices.fill("#fff");
-    else if (!bright || tall.matches && HERO[at].whole) slices.fill(white() ? "#000" : "#fff");
+    else if (!bright) slices.fill(white() ? "#000" : "#fff");
     else {
       const r = sign.getBoundingClientRect(), to = onto(), n = HERO[at].ink ? 11 : 1, pale = HERO[at].ink ? 150 : 172;
       for (let i = 0; i < n; i++) { const l = bright(...to(r.left + r.width * i / n, r.top, r.width / n, r.height)); if (slices[i] === "#fff" ? l > pale : l < pale - 25) slices[i] = slices[i] === "#fff" ? "#000" : "#fff"; }
@@ -82,7 +82,6 @@
   const ink = now => {
     if (now - last < (spots.length ? 80 : 240) || films[at].readyState < 2) return;
     last = now;
-    if (tall.matches && HERO[at].whole) return sketch();
     try {
       pen.drawImage(films[at], 0, 0, W, H);
       const px = pen.getImageData(0, 0, W, H).data;
@@ -93,8 +92,8 @@
       };
       sketch(bright);
       for (const [el, ...at] of spots) {
-        const l = bright(...at), was = el.className === "w";
-        if (was ? l > 150 : l < 125) el.className = was ? "" : "w";
+        const l = bright(...at), was = el.classList.contains("w");
+        if (was ? l > 150 : l < 125) el.classList.toggle("w");
       }
     } catch { spots = []; $("hero").classList.remove("ink"); sketch(); }
   };
@@ -113,7 +112,6 @@
     $("h-kind").textContent = h.kind || "";
     $("h-year").textContent = h.year || "";
     $("h-watch").hidden = !h.film;
-    $("hero").classList.toggle("whole", !!h.whole);
     header();
     const side = $("tabs");
     if (side.scrollWidth > side.clientWidth) side.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: calm ? "auto" : "smooth" });
@@ -133,7 +131,10 @@
     ink(now);
     requestAnimationFrame(tick);
   };
-  films.forEach((v, i) => v.addEventListener("ended", () => { if (i === at) show(after()); }));
+  films.forEach((v, i) => {
+    v.addEventListener("ended", () => { if (i === at) show(after()); });
+    v.addEventListener("loadedmetadata", () => { if (i === at) locate(); });
+  });
   /* A finger swipes to the next film or the one before */
   let down;
   $("hero").addEventListener("touchstart", e => { down = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });

@@ -91,8 +91,8 @@ p { text-wrap: pretty; }
 
 /* Over a film made of type, main.js sets each letter black or white by what is under it */
 .ink .slate { text-shadow: none; }
-.ink .slate i { color: #000; text-shadow: 0 0 5px #fff9; transition: color .12s; }
-.ink .slate i.w { color: #fff; text-shadow: 0 0 5px #0007; }
+.ink .slate :is(i, button) { color: #000; text-shadow: 0 0 5px #fff9; transition: color .12s; }
+.ink .slate :is(i, button).w { color: #fff; text-shadow: 0 0 5px #0007; }
 .ink .tabs button::before { background: linear-gradient(#8a8a8a8c 0 0) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat, #8a8a8a59; }
 
 /* A white film gets black captions and no shade */
@@ -457,22 +457,23 @@ html:has(dialog[open]) { overflow: hidden; }
   .wide .player > div { display: block; }
   .wide .player h2 { margin: 4px 0 8px; }
 }
-/* Upright screens, phone or tablet, play films cut for them. A film made of
-   type keeps its full width, above the captions. */
+/* Upright screens, phone or tablet, play films cut for them, edge to edge, with
+   the captions along the bottom so the middle of the picture stays clear */
 @media (max-width: 1024px) and (orientation: portrait) {
   .hero { background: #000; }
   .hero.light { background: #fff; }
   .films .lift { translate: none; }
-  .whole .films video { height: 39%; top: 9%; object-fit: contain; }
+  .films::after { background: linear-gradient(#0003, #0000 22% 58%, #0000008c 84%); }
+  .slate { inset: auto var(--gut) 30px; }
+  .slate-row { height: auto; margin-bottom: 22px; align-items: end; }
 }
 /* The opening on an upright phone */
 @media (max-width: 720px) and (orientation: portrait) {
-  .films::after { background: linear-gradient(#0003 0 30%, #0000007a 47% 64%, #0003 88%); }
-  .slate { inset: 49.25svh 30px 34px; display: flex; flex-direction: column; justify-content: space-between; }
-  .slate-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; height: auto; }
+  .slate { inset: auto 30px 34px 24px; }
+  .slate-row { grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; margin-bottom: 30px; }
   .slate-row > :first-child, .by { grid-column: 1 / -1; }
-  .kind { padding-top: 20px; }
-  .sub { letter-spacing: 1px; }
+  .kind { padding-top: 12px; }
+  .sub { margin-top: 5px; letter-spacing: 1px; }
   .watch { position: absolute; right: 0; bottom: 4px; padding: 0; }
   .watch button { text-decoration: underline; text-underline-offset: 4px; }
   .tabs { gap: 6px; }
@@ -481,10 +482,9 @@ html:has(dialog[open]) { overflow: hidden; }
   .tabs button::before { border-radius: 99px; overflow: hidden; }
   .tabs button::after { inset: -15px -3px; }
   .hold { margin: -15px 0 -15px -10px; }
-  .whole .films video { height: 45%; top: 8%; }
 }
 @media (max-width: 365px) and (orientation: portrait) { .slate { inset-inline: 20px; } }
-@media (max-width: 335px) and (orientation: portrait) { .tabs { gap: 3px; } .tabs [aria-pressed=true] { width: 30px; } }
+@media (max-width: 350px) and (orientation: portrait) { .tabs { gap: 3px; } .tabs [aria-pressed=true] { width: 30px; } }
 /* A phone held sideways: captions along the bottom edge, nothing taller than the screen */
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { min-height: 0; }
