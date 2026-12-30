@@ -128,12 +128,13 @@
 
   /* 3. What I do */
   const camera = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><path d="M17.2 6.8h.01"/></svg>`;
-  $("docs").innerHTML = DOCS.map((k, i) => {
+  const docs = DOCS.map((k, i) => {
     const f = FILMS[k];
-    return `<div class="flip${calm ? "" : " turned"}" style="--n:${i}"><div class="flipper"><div class="lens" aria-hidden="true">${glow(`${clip(k)}.jpg`)}${f.still ? `<img class="on" src="${clip(k)}.jpg" alt="">` : film(k).replace("<video", '<video class="on"')}<span>${f.name}</span></div><a class="lens rear" href="${f.insta || PROFILE}">${glow(`${clip(k)}.jpg`)}${camera}<small>${f.name}</small><b>Check on Instagram</b></a></div></div>`;
-  }).join("");
+    return `<div class="flip${calm || i > 3 ? "" : " turned"}" style="--n:${i}"><div class="flipper"><div class="lens" aria-hidden="true">${glow(`${clip(k)}.jpg`)}${f.still ? `<img class="on" src="${clip(k)}.jpg" alt="">` : film(k).replace("<video", '<video class="on"')}<span>${f.name}</span></div><a class="lens rear" href="${f.insta || PROFILE}">${glow(`${clip(k)}.jpg`)}${camera}<small>${f.name}</small><b>Check on Instagram</b></a></div></div>`;
+  });
+  $("docs").innerHTML = `${docs[0]}<div class="trio" id="trio">${docs.slice(1).join("")}</div><div class="dots" role="group" aria-label="More mini-documentaries"><button type="button" aria-label="First three" aria-pressed="true"></button><button type="button" aria-label="Next three" aria-pressed="false"></button></div>`;
   /* A mouse or the Tab key turns a card in CSS. A finger taps it over, then taps the link. */
-  const cards = [...$("docs").children], mouse = matchMedia("(hover: hover)");
+  const cards = [...$("docs").querySelectorAll(".flip")], mouse = matchMedia("(hover: hover)");
   document.addEventListener("click", e => {
     if (mouse.matches && e.pointerType !== "touch") return;
     const card = e.target.closest?.(".flip");
@@ -143,6 +144,19 @@
   });
   const arrive = new IntersectionObserver(es => es.forEach(({ target: c, isIntersecting: on }) => { if (on) { arrive.unobserve(c); setTimeout(() => c.classList.remove("turned"), 250 + c.style.getPropertyValue("--n") % 3 * 160); } }), { threshold: .35 });
   cards.forEach(c => arrive.observe(c));
+  /* The row of three glides to the other three every seven seconds, waits while a
+     mouse or the keyboard is on it, and stops for good once someone moves it */
+  const trio = $("trio"), dots = [...document.querySelectorAll(".dots button")];
+  let half = 0, rowSeen = false, taken = calm;
+  const glide = i => trio.scrollTo({ left: i ? trio.scrollWidth : 0, behavior: calm ? "auto" : "smooth" });
+  trio.addEventListener("scroll", () => {
+    half = +(trio.scrollLeft > (trio.scrollWidth - trio.clientWidth) / 2);
+    dots.forEach((d, i) => d.setAttribute("aria-pressed", i === half));
+  }, { passive: true });
+  dots.forEach((d, i) => d.addEventListener("click", () => { taken = true; glide(i); }));
+  ["pointerdown", "wheel"].forEach(t => trio.addEventListener(t, e => { if (t !== "wheel" || Math.abs(e.deltaX) > Math.abs(e.deltaY)) taken = true; }, { passive: true }));
+  new IntersectionObserver(([e]) => { rowSeen = e.isIntersecting; }, { threshold: .6 }).observe(trio);
+  setInterval(() => { if (rowSeen && !taken && !busy && !document.hidden && !trio.matches(":hover, :focus-within")) glide(1 - half); }, 7000);
   const run = LOGOS.map(([f, name, h]) => `<li><img src="photos/logos/${f}" alt="${name}" style="height:${h}px"></li>`).join("");
   $("belt").innerHTML = `<ul>${run}</ul>` + (calm ? "" : `<ul aria-hidden="true">${run.replace(/alt="[^"]*"/g, 'alt=""')}</ul>`);
 
