@@ -23,7 +23,7 @@ const FILMS = {
   "satyajit-ray": { name: "Satyajit Ray" },
 
   /* Brands */
-  "district": { name: "District × Gorillaz", tag: "Brand reel, 2026", text: "Who Gorillaz are, ahead of their first India shows in January 2027." },
+  "district": { name: "District × Gorillaz", tag: "Brand reel, 2026", text: "Who Gorillaz are, ahead of their first India shows in January 2027.", links: [["Instagram", "https://www.instagram.com/reel/DhIVaf7ty85/"]] },
   "urban": { name: "Urban Company", tag: "Brand film", post: true, text: "Why an AC still struggles after a routine clean, and what FoamJet deep cleaning reaches." },
   "preparoo": { clip: "hero/preparoo", name: "Preparoo", tag: "Launch film, 2026", wide: true, text: "The launch video for Preparoo's CAT vertical. I did the motion work.", links: [["Instagram", "https://www.instagram.com/reel/DcJJ4aIRSse/"], ["preparoo.app", "https://mba.preparoo.app/"]] },
   "dezerv": { name: "Dezerv", tag: "Brand reel, 2026", text: "A mutual fund portfolio, explained as a jigsaw." },
@@ -37,16 +37,16 @@ const FILMS = {
   "arweave": { clip: "hero/arweave", name: "Arweave India", tag: "Event film, 2025", wide: true, text: "I was the content creator for Hacker House and both days of Arweave Day India. OnlyArweave featured it.", links: [["Instagram", "https://www.instagram.com/reel/DJHJ_NkSUjR/"], ["Hacker House", "https://x.com/thesubhratuhin/status/1915459059714843052"], ["Day 1", "https://x.com/thesubhratuhin/status/1915819068747354164"], ["Day 2", "https://x.com/thesubhratuhin/status/1916235137018368304"], ["OnlyArweave", "https://x.com/onlyarweave/status/1915828176485552547"]] },
 
   /* Spec and personal */
-  "seek": { clip: "hero/seek", name: "Seek Discomfort", tag: "Motion film, 2026", wide: true, text: "The internet made you seek discomfort. The obsessed don't wait." },
+  "seek": { clip: "hero/seek", name: "Seek Discomfort", tag: "Motion film, 2026", wide: true, text: "The internet made you seek discomfort. The obsessed don't wait.", links: [["Instagram", "https://www.instagram.com/reel/DWkIUOUktTa/"]] },
   "openai": { clip: "hero/openai", name: "OpenAI", tag: "Spec film, 2026", wide: true, text: "One dot, drawn out into data points." },
   "nothing": { name: "Nothing Phone (3a)", tag: "Spec motion, 2025", text: "What if Nothing was everything? Three interface studies in one frame." },
 
   /* Localhost */
   "ep1": { name: "Life journal, episode 1", place: "Japan", tag: "Hardeep × Localhost", wide: true, text: "Hokkaido, Tokyo and the setup for the Tokyo AI Film Hackathon." },
-  "ep2": { name: "Life journal, episode 2", place: "Tokyo", tag: "Hardeep × Localhost", wide: true, text: "The hackathon itself, an afternoon in Harajuku and a flight to India." },
-  "ep3": { name: "Life journal, episode 3", place: "California", tag: "Hardeep × Localhost", wide: true, text: "Los Angeles, San Francisco and a tour of the new office." },
-  "nyc": { clip: "hero/nyc", name: "Life journal, episode 4", place: "New York", tag: "Hardeep × Localhost, 2026", wide: true, text: "The night the Knicks won, the beach and the fourth of July." },
-  "iaff-localhost": { name: "India is not for beginners", place: "Delhi", tag: "India AI Film Festival × Localhost, 2026", wide: true, text: "The film that invited people to Qutub Minar." },
+  "ep2": { name: "Life journal, episode 2", place: "Tokyo", tag: "Hardeep × Localhost", wide: true, text: "The hackathon itself, an afternoon in Harajuku and a flight to India.", links: [["Instagram", "https://www.instagram.com/reel/DWofURmmhqR/"]] },
+  "ep3": { name: "Life journal, episode 3", place: "California", tag: "Hardeep × Localhost", wide: true, text: "Los Angeles, San Francisco and a tour of the new office.", links: [["Instagram", "https://www.instagram.com/reel/DZeOIIkhBTC/"]] },
+  "nyc": { clip: "hero/nyc", name: "Life journal, episode 4", place: "New York", tag: "Hardeep × Localhost, 2026", wide: true, text: "The night the Knicks won, the beach and the fourth of July.", links: [["Instagram", "https://www.instagram.com/reel/Da2AEJqPsbH/"]] },
+  "iaff-localhost": { name: "India is not for beginners", place: "Delhi", tag: "India AI Film Festival × Localhost, 2026", wide: true, text: "The film that invited people to Qutub Minar.", links: [["Instagram", "https://www.instagram.com/reel/DUnz9tVk4rL/"]] },
 
   /* Dhandha School */
   "cohort": { name: "Cohort 2 update", tag: "Dhandha School, YouTube", wide: true },
