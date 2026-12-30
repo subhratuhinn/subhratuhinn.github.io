@@ -463,7 +463,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .ring span { animation: drift var(--w) ease-in-out infinite alternate; }
   .disc { animation: spin 3.6s linear infinite reverse; }
   .platter::before { animation: spin 26s linear infinite reverse; }
-  .belt ul { animation: slide 22s linear infinite; }
+  .belt ul { animation: slide 14s linear infinite; }
   .bars s { animation: hop .9s ease-in-out infinite alternate; }
   .bars s:nth-child(2) { animation-delay: -.5s; }
   .bars s:nth-child(3) { animation-delay: -.75s; }

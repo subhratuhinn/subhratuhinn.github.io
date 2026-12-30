@@ -102,7 +102,7 @@ const PROFILE = "https://www.instagram.com/subhratuhinn/";
 
 /* Logo strip: file, name, height in pixels */
 const LOGOS = [
-  ["district.svg", "District", 27], ["urban-company.svg", "Urban Company", 29], ["preparoo.png", "Preparoo", 28], ["localhost.svg", "Localhost", 22],
+  ["district.svg", "District", 27], ["urban-company.svg", "Urban Company", 29], ["preparoo.png", "Preparoo", 28], ["arweave-india.png", "Arweave India", 34], ["localhost.svg", "Localhost", 22],
   ["bluorng.png", "Bluorng", 31], ["brkthru.png", "Brkthru", 29], ["seek-discomfort.png", "Seek Discomfort", 18]
 ];
 
