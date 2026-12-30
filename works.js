@@ -80,7 +80,7 @@ const HERO = [
   { tab: "Hola Amigo", clip: "hello", tall: "hello" },
   { tab: "Arweave India", clip: "hero/arweave", tall: "arweave", film: "arweave", title: "Arweave India", sub: "Arweave Day India, Bengaluru", kind: "Event film", year: 2025 },
   { tab: "IAFF", clip: "hero/iaff", tall: "iaff", film: "iaff", title: "India AI Film Festival", sub: "Qutub Minar, Delhi", kind: "Festival film", year: 2026 },
-  { tab: "Preparoo", clip: "hero/preparoo", tall: "preparoo-full", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]], tallLight: [[0, 4.4], [4.55, 9.06], [11.12, 60]] },
+  { tab: "Preparoo", clip: "hero/preparoo", tall: "preparoo-full", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]], tallLight: [[0, 9.06], [11.12, 60]] },
   { tab: "OpenAI", clip: "hero/openai", tall: "openai-full", film: "openai", title: "OpenAI", sub: "It starts with one dot", kind: "Spec film", year: 2026, light: true },
   { tab: "Seek Discomfort", clip: "hero/seek", tall: "seek-full", film: "seek", title: "Seek Discomfort", sub: "The obsessed don't wait", kind: "Motion film", year: 2026, ink: true, light: true, lift: true },
   { tab: "Localhost", clip: "hero/nyc", tall: "nyc", film: "nyc", title: "Localhost", sub: "Life journal of Hardeep, New York", kind: "Vlog series", year: 2026 }
