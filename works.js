@@ -49,15 +49,15 @@ const FILMS = {
   "iaff-localhost": { name: "India is not for beginners", place: "Delhi", tag: "India AI Film Festival × Localhost, 2026", wide: true, text: "The film that invited people to Qutub Minar.", links: [["Instagram", "https://www.instagram.com/reel/DUnz9tVk4rL/"]] },
 
   /* Dhandha School */
-  "cohort": { name: "Cohort 2 update", tag: "Dhandha School, YouTube", wide: true },
-  "launch": { name: "How to make a launch video", tag: "Dhandha School, reel" },
-  "foxtale": { name: "The Foxtale case", tag: "Dhandha School, reel" },
-  "startup": { name: "Startup 101", tag: "Dhandha School, reel" },
-  "dmart": { name: "Reading DMart's balance sheet", tag: "Dhandha School, reel" },
-  "neysa": { name: "Neysa AI", tag: "Dhandha School, reel" },
-  "podcast": { name: "Podcast research with Vivek", tag: "Dhandha School, reel" },
-  "tam": { name: "TAM, SAM, SOM", tag: "Dhandha School, reel" },
-  "internship": { name: "216 companies for internships", tag: "Dhandha School, reel" }
+  "cohort": { name: "Cohort 2 update", tag: "Dhandha School, YouTube", wide: true, links: [["YouTube", "https://www.youtube.com/watch?v=HzaTtcq7Uuw"]] },
+  "launch": { name: "How to make a launch video", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DghxWfwxDBo/"]] },
+  "alta": { name: "Alta Living", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DhSuJzkxTUX/"]] },
+  "startup": { name: "Startup 101", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/De4S3TLPBMD/"]] },
+  "dmart": { name: "Reading DMart's balance sheet", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DfPuTXQIFRm/"]] },
+  "neysa": { name: "Neysa AI", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/Df7mg6VB0yt/"]] },
+  "podcast": { name: "Podcast research with Vivek", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/Df_p-nuNseP/"]] },
+  "tam": { name: "TAM, SAM, SOM", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DfG5sx_R4Uz/"]] },
+  "internship": { name: "216 companies for internships", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DfRuHJLBYsf/"]] }
 };
 
 /* The opening films, in order. `film` is what "Watch the film" opens.
@@ -114,7 +114,7 @@ const SHELF = [
 
 const EPISODES = ["nyc", "ep3", "ep2", "ep1", "iaff-localhost"];
 const SCHOOL_LEAD = "cohort";
-const SCHOOL = ["launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "foxtale"];
+const SCHOOL = ["launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "alta"];
 
 /* The turntable asks this address what is playing on Tuhin's Spotify. Until it
    answers, the first record in mix.js is on the deck. */
