@@ -41,7 +41,14 @@
   <!-- 1. Opening films -->
   <section class="hero" id="hero" aria-label="Opening films">
     <h1 class="sr">Tuhin Subhra Biswas</h1>
-    <div class="films" id="films" aria-hidden="true"></div>
+    <div class="films" id="films" aria-hidden="true"><script>
+      /* The first film starts to load before the page's own scripts do */
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) {
+        const v = document.createElement("video"), tall = matchMedia("(max-width: 1024px) and (orientation: portrait)").matches;
+        v.muted = v.playsInline = true; v.preload = "auto"; v.src = `media/${tall ? "phone/" : ""}hello.mp4`;
+        document.currentScript.replaceWith(v);
+      }
+    </script></div>
     <div class="slate">
       <div class="slate-row">
         <div><p class="title" id="h-title"></p><p class="sub" id="h-sub"></p></div>
@@ -207,6 +214,6 @@
 <script src="works.js?v=ca4f38f4"></script>
 <script src="lists.js?v=0970a70f"></script>
 <script src="mix.js?v=8ce1f0c3"></script>
-<script src="main.js?v=b148a06f"></script>
+<script src="main.js?v=93ec073d"></script>
 </body>
 </html>
