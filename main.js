@@ -81,7 +81,9 @@
   const thirsty = () => [...document.querySelectorAll("video[data-src][src]")].some(v => streamed(v) && !v.error && v.networkState !== 1 && (seen.has(v) || near && (v === films[at] || v === films[after()])) && ahead(v) < 6 && !arrived(v));
   const stockUp = () => {
     clearTimeout(nudge); nudge = 0;
-    if (dead || busy || document.hidden) return;
+    if (dead || document.hidden) return;
+    rouse();
+    if (busy) return;
     if (thirsty()) { nudge = setTimeout(stockUp, 200); return; }
     const second = calm || !near || films[after()].src || kept.has(films[after()].dataset.src), more = second && !net?.saveData && pictures();
     if (!calm) for (let next; jobs.size < 4 && (next = pick()) && jobs.size < (rate > 12 ? 3 : more || rate < 4 ? 1 : 2) + !!next[1];) get(...next);
@@ -416,6 +418,24 @@
   /* An iPhone fetches no film ahead by itself: the touch, before the tap is over, is its head start */
   if (apple && !calm) document.addEventListener("touchstart", e => { const b = e.target.closest?.("[data-film], #h-watch"); if (b && !box.open) aim(b.dataset.film || HERO[at].film); }, { passive: true });
   wants.push(() => apple ? [] : [...document.querySelectorAll("[data-film]"), $("hero")].filter(el => !far(el)).map(el => [el.dataset.film || HERO[at].film, el]).filter(([k]) => k).map(([k, el]) => [whole(k), el, 1500, 5e5, true]));
+  /* GitHub needs 2 to 4 seconds to find a whole film that nobody nearby has opened in the last ten minutes,
+     then answers at once. Asking for two bytes of each, the nearest first, gets that over before the tap. */
+  let asleep, rousing = 0;
+  const lanes = /^h[23]/.test(performance.getEntriesByType("navigation")[0]?.nextHopProtocol) ? 8 : 3;
+  const rouse = () => {
+    if (net?.saveData) return;
+    /* The film on show in each section goes before the ones behind its buttons */
+    asleep ||= [...new Map([[HERO.map(h => h.film).filter(k => k), "hero"], [SHELF.flatMap(g => g[1]), "stage"], [EPISODES, "ep-film"]].flatMap(([l, id]) => l.map((k, n) => [k, [$(id), n * 600]]))
+      .concat([...document.querySelectorAll("[data-film]:not(#stage, #ep-film)")].map(b => [b.dataset.film, [b, 0]])))];
+    const most = reach() * innerHeight;
+    while (rousing < lanes && asleep.length) {
+      const d = asleep.map(([, [el, wait]]) => { const f = far(el); return f > most ? Infinity : f + wait; }), least = Math.min(...d);
+      if (least === Infinity) return;
+      const [[k]] = asleep.splice(d.indexOf(least), 1);
+      rousing++;
+      fetch(whole(k), { headers: { Range: "bytes=0-1" }, cache: "no-store" }).then(a => a.arrayBuffer()).catch(() => {}).then(() => { rousing--; rouse(); });
+    }
+  };
   const open = k => {
     const f = FILMS[k];
     box.classList.toggle("wide", !!f.wide);
