@@ -124,9 +124,9 @@ const SHELF = [
 ];
 
 const EPISODES = ["nyc", "ep3", "ep2", "ep1", "iaff-localhost"];
-/* The big film beside the words, then the sliding row. A wide film in the row sits under the big one on phones. */
+/* The big film beside the words, then the sliding row, reels only */
 const SCHOOL_LEAD = "dhandha";
-const SCHOOL = ["cohort", "launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "alta"];
+const SCHOOL = ["launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "alta"];
 
 /* The turntable asks this address what is playing on Tuhin's Spotify. Until it
    answers, the first record in mix.js is on the deck. */
