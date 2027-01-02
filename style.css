@@ -257,8 +257,9 @@ p { text-wrap: pretty; }
 .rail { overscroll-behavior-x: contain; --h: clamp(400px, 34vw, 490px); --side: max(var(--gut), (100cqw - 1200px) / 2); display: flex; gap: 22px; margin-bottom: -58px; padding: 60px var(--side) 64px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail figure { flex: none; width: calc(var(--h) * 9 / 16); scroll-snap-align: start; }
+.rail .wide { width: calc(var(--h) * 4 / 3); }
 .rail .frame { aspect-ratio: auto; height: var(--h); border-radius: 8px; }
-#lead .frame { aspect-ratio: 16 / 9; border-radius: 8px; }
+.school-head .frame { aspect-ratio: 16 / 9; border-radius: 8px; }
 .school figcaption { position: relative; z-index: 2; margin-top: 11px; font: 500 13px/1.35 var(--label); letter-spacing: 0; color: var(--text); }
 
 /* Resources */
@@ -428,6 +429,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .chips { margin-top: 14px; }
   #ep-text { min-height: 4.5em; }
   .school-head { grid-template-columns: minmax(0, 1fr); }
+  .school-head .wide { margin-top: -16px; }
   .arrows { display: none; }
   .rail { --h: 440px; gap: 16px; margin-bottom: 0; padding-block: 40px 6px; }
   .music { padding: 12px; }

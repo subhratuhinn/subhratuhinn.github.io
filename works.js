@@ -53,6 +53,7 @@ const FILMS = {
   "iaff-localhost": { name: "India is not for beginners", place: "Delhi", tag: "India AI Film Festival × Localhost, 2026", wide: true, text: "The film that invited people to Qutub Minar.", links: [["Instagram", "https://www.instagram.com/reel/DUnz9tVk4rL/"]] },
 
   /* Dhandha School */
+  "dhandha": { clip: "hero/dhandha", name: "Dhandha School launch video", tag: "Launch video, 2027", wide: true, text: "India's business school for the age of AI.", links: [["Instagram", "https://www.instagram.com/reel/DhspqSLhIeq/"], ["dhandhaschool.com", "https://www.dhandhaschool.com/"]] },
   "cohort": { name: "Cohort 2 update", tag: "Dhandha School, YouTube", wide: true, links: [["YouTube", "https://www.youtube.com/watch?v=HzaTtcq7Uuw"]] },
   "launch": { name: "How to make a launch video", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DghxWfwxDBo/"]] },
   "alta": { name: "Alta Living", tag: "Dhandha School, reel", links: [["Instagram", "https://www.instagram.com/reel/DhSuJzkxTUX/"]] },
@@ -66,7 +67,7 @@ const FILMS = {
 
 const PHONE = {
   "seedhe-maut": "seedhe-maut", "tanmay-bhat": "tanmay-bhat", "bhuvan-bam": "bhuvan-bam", "karan-aujla": "karan-aujla", "samay-raina": "samay-raina", "arpit-bala": "arpit-bala", "satyajit-ray": "satyajit-ray",
-  "preparoo": "preparoo", "seek": "seek", "iaff": "wide-iaff", "arweave": "wide-arweave", "nyc": "wide-nyc"
+  "preparoo": "preparoo", "seek": "seek", "iaff": "wide-iaff", "arweave": "wide-arweave", "nyc": "wide-nyc", "dhandha": "wide-dhandha"
 };
 
 /* The opening films, in order. `film` is what "Watch the film" opens, `tall`
@@ -75,13 +76,15 @@ const PHONE = {
    list of [from, to] seconds. `tallLight` is the same list for the upright
    copy, where the camera shows other parts. `ink: true` picks black or white for
    every letter instead, for films whose own type passes under them.
+   `brief` takes the place of `sub`, `kind` and `year` on a wide screen, for a
+   film with big type in the middle, where those two would sit on top of it.
    `lift: true` slides an all-white film up so its words clear the captions. */
 const HERO = [
   { tab: "Hola Amigo", clip: "hello", tall: "hello" },
   { tab: "Arweave India", clip: "hero/arweave", tall: "arweave", film: "arweave", title: "Arweave India", sub: "Arweave Day India, Bengaluru", kind: "Event film", year: 2025 },
   { tab: "IAFF", clip: "hero/iaff", tall: "iaff", film: "iaff", title: "India AI Film Festival", sub: "Qutub Minar, Delhi", kind: "Festival film", year: 2026 },
   { tab: "Preparoo", clip: "hero/preparoo", tall: "preparoo-full", film: "preparoo", title: "Preparoo", sub: "CAT vertical launch", kind: "Motion work", year: 2026, ink: true, light: [[0, 4.2], [6.76, 9.06], [11.12, 60]], tallLight: [[0, 9.06], [11.12, 60]] },
-  { tab: "OpenAI", clip: "hero/openai", tall: "openai-full", film: "openai", title: "OpenAI", sub: "It starts with one dot", kind: "Spec film", year: 2026, light: true },
+  { tab: "Dhandha School", clip: "hero/dhandha", tall: "dhandha-full", film: "dhandha", title: "Dhandha School", sub: "India's business school for the age of AI", kind: "Launch video", year: 2027, brief: "Launch video, 2027", ink: true, light: [[0, 1.969], [5.572, 60]], tallLight: [[0, 1.969], [3.403, 60]] },
   { tab: "Seek Discomfort", clip: "hero/seek", tall: "seek-full", film: "seek", title: "Seek Discomfort", sub: "The obsessed don't wait", kind: "Motion film", year: 2026, ink: true, light: true, lift: true },
   { tab: "Localhost", clip: "hero/nyc", tall: "nyc", film: "nyc", title: "Localhost", sub: "Life journal of Hardeep, New York", kind: "Vlog series", year: 2026 }
 ];
@@ -121,8 +124,9 @@ const SHELF = [
 ];
 
 const EPISODES = ["nyc", "ep3", "ep2", "ep1", "iaff-localhost"];
-const SCHOOL_LEAD = "cohort";
-const SCHOOL = ["launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "alta"];
+/* The big film beside the words, then the sliding row. A wide film in the row sits under the big one on phones. */
+const SCHOOL_LEAD = "dhandha";
+const SCHOOL = ["cohort", "launch", "internship", "startup", "podcast", "neysa", "tam", "dmart", "alta"];
 
 /* The turntable asks this address what is playing on Tuhin's Spotify. Until it
    answers, the first record in mix.js is on the deck. */

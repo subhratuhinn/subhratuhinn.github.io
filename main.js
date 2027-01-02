@@ -229,9 +229,10 @@
     tabs.forEach((t, n) => { t.setAttribute("aria-pressed", n === i); t.style.setProperty("--p", calm && n === i ? 1 : 0); });
     if (v.src) v.currentTime = 0;
     $("h-title").textContent = h.title || "";
-    $("h-sub").textContent = h.sub || "";
-    $("h-kind").textContent = h.kind || "";
-    $("h-year").textContent = h.year || "";
+    const brief = !tall.matches && h.brief;
+    $("h-sub").textContent = brief || h.sub || "";
+    $("h-kind").textContent = !brief && h.kind || "";
+    $("h-year").textContent = !brief && h.year || "";
     $("h-watch").hidden = !h.film;
     header();
     const side = $("tabs");
@@ -372,7 +373,16 @@
   /* 4. Current work */
   const plate = k => `<button type="button" class="frame" data-film="${k}" aria-label="Watch ${FILMS[k].name}">${film(k)}</button><figcaption>${FILMS[k].name}</figcaption>`;
   $("lead").innerHTML = plate(SCHOOL_LEAD);
-  $("rail").innerHTML = SCHOOL.map(k => `<figure>${plate(k)}</figure>`).join("");
+  $("rail").innerHTML = SCHOOL.map(k => `<figure${FILMS[k].wide ? ' class="wide"' : ""}>${plate(k)}</figure>`).join("");
+  /* A landscape film is wider than a phone at the row's height, so there it goes under the big one */
+  const slim = matchMedia("(max-width: 860px)"), broad = [...$("rail").querySelectorAll(".wide")];
+  const seat = () => {
+    const on = broad.map(f => f.querySelector("video")).filter(v => !v.paused);
+    slim.matches ? $("lead").after(...broad) : $("rail").prepend(...broad);
+    on.forEach(play);
+  };
+  seat();
+  slim.addEventListener("change", seat);
   const slide = d => $("rail").scrollBy({ left: d * $("rail").clientWidth * .7, behavior: calm ? "auto" : "smooth" });
   $("prev").addEventListener("click", () => slide(-1));
   $("next").addEventListener("click", () => slide(1));
